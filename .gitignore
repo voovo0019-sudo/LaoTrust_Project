@@ -18,3 +18,8 @@ android/app/google-services.json
 .agents/
 skills-lock.json
 functions_check.txt
+
+*service-account*.json
+*serviceAccountKey*.json
+*adminsdk*.json
+android/key.properties

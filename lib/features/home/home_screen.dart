@@ -15,6 +15,7 @@ import '../home/components/quick_jobs.dart';
 import '../home/components/section_title_style.dart';
 import '../home/components/radar_scanning_widget.dart';
 import '../profile/widgets/commander_verified_badge.dart';
+import '../../core/theme.dart';
 
 /// 홈 화면: 3단계(메인 카테고리 → 세부 종목 → 증상 선택) + 급구 알바 카드
 /// 상단바 푸른색 #1E3A8A, 언어(한/라오/영) PopupMenuButton, 설정·알림 아이콘.
@@ -1266,7 +1267,7 @@ class _NearbyExpertsSectionBodyState
             padding: EdgeInsets.symmetric(vertical: 20),
             child: Center(
               child: CircularProgressIndicator(
-                color: Color(0xFF3B5BDB),
+                color: AppTheme.primary,
                 strokeWidth: 2,
               ),
             ),
@@ -1280,7 +1281,7 @@ class _NearbyExpertsSectionBodyState
             child: Center(
               child: Text(
                 context.l10n('experts_nearby_empty'),
-                style: const TextStyle(color: Colors.grey),
+                style: const TextStyle(color: AppTheme.textSecondary),
               ),
             ),
           );
@@ -1294,7 +1295,7 @@ class _NearbyExpertsSectionBodyState
             child: Center(
               child: Text(
                 context.l10n('experts_nearby_empty'),
-                style: const TextStyle(color: Colors.grey),
+                style: const TextStyle(color: AppTheme.textSecondary),
               ),
             ),
           );
@@ -1318,6 +1319,7 @@ class _NearbyExpertsSectionBodyState
               expertLocation: LocationPoint(lat, lng),
               icon: _iconForCategory(category, subCategory),
               subtitle: context.l10n('experts_nearby_subtitle'),
+              categoryLabel: category.isNotEmpty ? context.l10n(category) : null,
               commanderApproved: isVerified,
               onTap: () {
                 context.push(
@@ -1348,6 +1350,7 @@ class ExpertCard extends StatefulWidget {
     this.partnerSerialId,
     this.photoUrl,
     this.distanceKm,
+    this.categoryLabel,
   });
 
   final String name;
@@ -1360,6 +1363,8 @@ class ExpertCard extends StatefulWidget {
   final String? photoUrl;
   /// 미제공 시 내부에서 계산
   final double? distanceKm;
+  /// 전문가 분야 이름 (번역된 글자). 없으면 표시하지 않음
+  final String? categoryLabel;
 
   @override
   State<ExpertCard> createState() => _ExpertCardState();
@@ -1400,13 +1405,13 @@ class _ExpertCardState extends State<ExpertCard> {
             .replaceAll('{km}', (_distanceKm ?? 0).toStringAsFixed(1));
 
     Widget avatar = CircleAvatar(
-      radius: 26,
-      backgroundColor: const Color(0xFF1E3A8A).withValues(alpha: 0.12),
+      radius: 24,
+      backgroundColor: AppTheme.primarySoft,
       child: widget.photoUrl != null && widget.photoUrl!.isNotEmpty
           ? ClipOval(
-              child: Image.network(widget.photoUrl!, fit: BoxFit.cover, width: 52, height: 52),
+              child: Image.network(widget.photoUrl!, fit: BoxFit.cover, width: 48, height: 48),
             )
-          : Icon(widget.icon, color: const Color(0xFF1E3A8A)),
+          : Icon(widget.icon, color: AppTheme.primary, size: 24),
     );
     if (widget.commanderApproved) {
       avatar = Stack(
@@ -1416,74 +1421,97 @@ class _ExpertCardState extends State<ExpertCard> {
           const Positioned(
             right: -2,
             bottom: -2,
-            child: CommanderVerifiedBadgeChip(size: 22),
+            child: CommanderVerifiedBadgeChip(size: 20),
           ),
         ],
       );
     }
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 4,
-            spreadRadius: 0,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: ListTile(
-        leading: avatar,
-        title: Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Noto Sans',
-                  letterSpacing: 0.1,
+    final String? categoryLabel = widget.categoryLabel;
+    final BorderRadius radius = BorderRadius.circular(AppTheme.radiusCard);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: AppTheme.background,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: const BorderSide(color: AppTheme.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+            child: Row(
+              children: [
+                avatar,
+                const SizedBox(width: AppTheme.space12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        widget.name,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          height: 1.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textPrimary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          if (categoryLabel != null && categoryLabel.isNotEmpty) ...[
+                            Flexible(
+                              child: Text(
+                                categoryLabel,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  height: 1.5,
+                                  color: AppTheme.textSecondary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 6),
+                              child: Text(
+                                '·',
+                                style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                              ),
+                            ),
+                          ],
+                          const Icon(Icons.location_on_outlined, size: 14, color: AppTheme.textSecondary),
+                          const SizedBox(width: 2),
+                          Flexible(
+                            child: Text(
+                              distanceText,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                height: 1.5,
+                                color: AppTheme.textSecondary,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+              ],
             ),
-          ],
+          ),
         ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 2),
-            Text(
-              distanceText,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF1E3A8A),
-                fontFamily: 'Noto Sans',
-                letterSpacing: 0.1,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              widget.subtitle,
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 13,
-                fontFamily: 'Noto Sans',
-                letterSpacing: 0.1,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-        trailing: const Icon(Icons.chevron_right, color: Color(0xFF1E3A8A)),
-        onTap: widget.onTap,
       ),
     );
   }

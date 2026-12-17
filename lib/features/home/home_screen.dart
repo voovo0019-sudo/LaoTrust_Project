@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/app_localizations.dart';
 import '../../core/location_service.dart';
 import '../../core/providers/radar_provider.dart';
-import '../../core/translation_mapper.dart';
 import '../home/components/welcome_banner.dart';
 import '../home/components/category_grid.dart';
 import '../home/components/quick_jobs.dart';
@@ -16,6 +15,8 @@ import '../home/components/section_title_style.dart';
 import '../home/components/radar_scanning_widget.dart';
 import '../profile/widgets/commander_verified_badge.dart';
 import '../../core/theme.dart';
+import '../../core/firebase_service.dart';
+import '../../data/firestore_schema.dart';
 
 /// 홈 화면: 3단계(메인 카테고리 → 세부 종목 → 증상 선택) + 급구 알바 카드
 /// 상단바 푸른색 #1E3A8A, 언어(한/라오/영) PopupMenuButton, 설정·알림 아이콘.
@@ -217,131 +218,158 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  static const Color _appBarBlue = Color(0xFF1E293B);
-
   PreferredSizeWidget _buildAppBar() {
+    final bool isMain = _currentView == HomeView.main;
     return AppBar(
-      backgroundColor: Colors.white,
-      foregroundColor: _appBarBlue,
-      surfaceTintColor: Colors.white,
+      backgroundColor: AppTheme.background,
+      foregroundColor: AppTheme.textPrimary,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
-      toolbarHeight: 40,
-      titleSpacing: 12,
-      leading: _currentView != HomeView.main
-          ? IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 20, color: Color(0xFF1E293B)),
-              onPressed: _goBack,
-            )
-          : null,
-      title: LayoutBuilder(
-        builder: (context, constraints) {
-          final titleText = _currentView == HomeView.main
-              ? context.l10n('app_bar_title')
-              : context.l10n(_selectedCategoryKey);
-          final screenWidth = MediaQuery.sizeOf(context).width;
-          final fontSize = screenWidth < 380 ? 16.0 : 18.0;
-          return Row(
-            children: [
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      titleText,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: _appBarBlue,
-                        fontSize: fontSize,
-                      ),
-                    ),
+      scrolledUnderElevation: 0,
+      toolbarHeight: 56,
+      automaticallyImplyLeading: false,
+      titleSpacing: 0,
+      shape: const Border(bottom: BorderSide(color: AppTheme.line)),
+      title: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppTheme.contentMaxWidth + 40),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                if (!isMain)
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_ios_new, size: 20, color: AppTheme.textPrimary),
+                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    onPressed: _goBack,
                   ),
+                Expanded(
+                  child: isMain
+                      ? _buildLogo(context)
+                      : Text(
+                          context.l10n(_selectedCategoryKey),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
                 ),
-              ),
-            ],
-          );
-        },
+                if (isMain) _buildAccountActions(context),
+                if (widget.onLocaleChanged != null) _buildLanguageMenu(context),
+              ],
+            ),
+          ),
+        ),
       ),
-      centerTitle: false,
-      actions: [
-        if (_currentView == HomeView.main)
-          _HomeAccountStatusAction(
+    );
+  }
+
+  /// A안 v2 로고: 파란 둥근 타일 + 흰색 체크 방패 + 앱 이름(번역 키 app_bar_title)
+  Widget _buildLogo(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: AppTheme.primary,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: const Icon(Icons.verified_user, color: Colors.white, size: 20),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              context.l10n('app_bar_title'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 로그아웃 상태: 로그인 버튼 / 로그인 상태: 전문가 계정(user_type == expert)에게만 수신함 버튼
+  Widget _buildAccountActions(BuildContext context) {
+    return StreamBuilder(
+      stream: auth.authStateChanges(),
+      builder: (context, authSnapshot) {
+        final user = authSnapshot.data;
+        if (user == null || user.isAnonymous) {
+          return _HomeAccountStatusAction(
             onLoginTap: () {
               context.push('/login');
             },
-          ),
-        if (widget.onLocaleChanged != null)
-          PopupMenuButton<Locale>(
-            icon: const Icon(Icons.public, color: Color(0xFF1E293B)),
-            tooltip: context.l10n('language'),
-            color: Colors.white,
-            onSelected: widget.onLocaleChanged!,
-            itemBuilder: (context) => [
-              PopupMenuItem(value: const Locale('ko'), child: Text(context.l10n('lang_ko'))),
-              PopupMenuItem(value: const Locale('lo'), child: Text(context.l10n('lang_lo'))),
-              PopupMenuItem(value: const Locale('en'), child: Text(context.l10n('lang_en'))),
-            ],
-          ),
-        PopupMenuButton<String>(
-          icon: const Icon(Icons.settings, color: Color(0xFF1E293B)),
-          color: Colors.white,
-          onSelected: (value) {
-            final label = switch (value) {
-              'profile' => context.l10n('settings_my_profile'),
-              'account' => context.l10n('settings_account'),
-              'logout' => context.l10n('settings_logout'),
-              _ => '',
-            };
-            if (label.isNotEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(label)),
-              );
-            }
+          );
+        }
+        return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+          stream: firestore.collection(kColUsers).doc(user.uid).snapshots(),
+          builder: (context, userSnapshot) {
+            final data = userSnapshot.data?.data();
+            final bool isExpert = data?[UserFields.userType] == kUserTypeExpert;
+            if (!isExpert) return const SizedBox.shrink();
+            return IconButton(
+              icon: const Icon(Icons.move_to_inbox_outlined, color: AppTheme.textPrimary),
+              tooltip: context.l10n('expert_inbox_title'),
+              onPressed: () {
+                context.push('/expert_inbox');
+              },
+            );
           },
-          itemBuilder: (context) => [
-            PopupMenuItem(value: 'profile', child: Text(context.l10n('settings_my_profile'))),
-            PopupMenuItem(value: 'account', child: Text(context.l10n('settings_account'))),
-            PopupMenuItem(value: 'logout', child: Text(context.l10n('settings_logout'))),
-          ],
-        ),
-        IconButton(
-          icon: const Icon(Icons.move_to_inbox_outlined, color: Color(0xFF1E293B)),
-          tooltip: kStaticUiTripleByMessageKey['inbox_title']?[
-                  Localizations.localeOf(context).languageCode.startsWith('ko')
-                      ? 'ko'
-                      : Localizations.localeOf(context).languageCode.startsWith('lo')
-                      ? 'lo'
-                      : 'en'
-                ] ??
-                '수신함',
-          onPressed: () {
-            context.push('/expert_inbox');
-          },
-        ),
-        PopupMenuButton<String>(
-          icon: const Icon(Icons.notifications_none, color: Color(0xFF1E293B)),
-          color: Colors.white,
-          onSelected: (value) {
-            final label = switch (value) {
-              'system' => context.l10n('notif_system'),
-              'activity' => context.l10n('notif_activity'),
-              _ => '',
-            };
-            if (label.isNotEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(label)),
-              );
-            }
-          },
-          itemBuilder: (context) => [
-            PopupMenuItem(value: 'system', child: Text(context.l10n('notif_system'))),
-            PopupMenuItem(value: 'activity', child: Text(context.l10n('notif_activity'))),
-          ],
-        ),
+        );
+      },
+    );
+  }
+
+  /// 언어 선택: 지구본 + 현재 언어 코드 알약 (선택지·동작은 기존 그대로)
+  Widget _buildLanguageMenu(BuildContext context) {
+    final String code = Localizations.localeOf(context).languageCode.toUpperCase();
+    return PopupMenuButton<Locale>(
+      tooltip: context.l10n('language'),
+      color: Colors.white,
+      onSelected: widget.onLocaleChanged!,
+      itemBuilder: (context) => [
+        PopupMenuItem(value: const Locale('ko'), child: Text(context.l10n('lang_ko'))),
+        PopupMenuItem(value: const Locale('lo'), child: Text(context.l10n('lang_lo'))),
+        PopupMenuItem(value: const Locale('en'), child: Text(context.l10n('lang_en'))),
       ],
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        margin: const EdgeInsets.only(left: 4),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppTheme.line),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.public, size: 18, color: AppTheme.textPrimary),
+            const SizedBox(width: 6),
+            Text(
+              code,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

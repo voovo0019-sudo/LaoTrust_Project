@@ -1,33 +1,67 @@
 // =============================================================================
-// LT-10 AppTheme v2.0 - 글로벌 앱 수준 테마 고도화
-// 인디고블루(#3F51B5) 기반 + 골드 포인트 + 그라디언트 버튼 + 세련된 카드
-// Noto Sans + Noto Sans Lao (google_fonts) 폰트 유지
+// LT-10 AppTheme v3.0 - A안 클린 신뢰형 (2026-12-17 확정 규칙표 v2)
+// 흰 바탕 + 강조색 하나(155EEF) + 1px 선 + 그림자 없음
+// 줄 간격 1.5 이상 (라오어 위아래 기호 공간 확보)
+// 기존 상수 이름(indigoBlue 등)은 사용처 0곳이나 지우지 않고 새 값으로 연결
+// darkTheme는 app.dart에서 현재 light를 쓰므로 dark 본문은 v2.0 그대로 보존 (다크 테마는 예약)
 // =============================================================================
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // ── 메인 컬러 팔레트 ──────────────────────────────────────────
-  static const Color indigoBlue      = Color(0xFF3F51B5);
-  static const Color indigoBlueLight = Color(0xFF5C6BC0);
-  static const Color indigoBlueDark  = Color(0xFF303F9F);
-  static const Color white           = Color(0xFFFFFFFF);
+  // ── A안 색 토큰 ───────────────────────────────────────────────
+  static const Color primary         = Color(0xFF155EEF);
+  static const Color primarySoft     = Color(0xFFEAF0FF);
+  static const Color textPrimary     = Color(0xFF0B1220);
+  static const Color textSecondary   = Color(0xFF5B6472);
+  static const Color line            = Color(0xFFEAECF0);
+  static const Color inputBorder     = Color(0xFF8A94A6);
+  static const Color surfaceSubtle   = Color(0xFFF4F6F9);
+  static const Color background      = Color(0xFFFFFFFF);
+  static const Color successBg       = Color(0xFFE6F4EA);
+  static const Color successText     = Color(0xFF17633A);
+  static const Color danger          = Color(0xFFD92D20);
+  static const Color footerBg        = Color(0xFF0B1220);
 
-  // 골드 포인트 (동남아 감성 + 신뢰/프리미엄)
+  // ── 곡률 ──────────────────────────────────────────────────────
+  static const double radiusChip   = 8;
+  static const double radiusButton = 12;
+  static const double radiusInput  = 14;
+  static const double radiusCard   = 16;
+  static const double radiusTile   = 18;
+
+  // ── 크기 · 배치 ───────────────────────────────────────────────
+  static const double buttonHeight      = 48;
+  static const double searchHeight      = 50;
+  static const double tileHeight        = 96;
+  static const double contentMaxWidth   = 1120;
+  static const double mobileSidePadding = 20;
+
+  // ── 간격 (4의 배수) ───────────────────────────────────────────
+  static const double space4  = 4;
+  static const double space8  = 8;
+  static const double space12 = 12;
+  static const double space16 = 16;
+  static const double space20 = 20;
+  static const double space24 = 24;
+  static const double space32 = 32;
+
+  // ── 기존 이름 보존 (새 값으로 연결) ───────────────────────────
+  static const Color indigoBlue      = primary;
+  static const Color indigoBlueLight = Color(0xFF4D8EFF);
+  static const Color indigoBlueDark  = Color(0xFF0E47C4);
+  static const Color white           = Color(0xFFFFFFFF);
   static const Color gold            = Color(0xFFFFB300);
   static const Color goldLight       = Color(0xFFFFD54F);
-
-  // 배경/서피스
-  static const Color backgroundLight = Color(0xFFF8FAFD);
+  static const Color backgroundLight = background;
   static const Color surfaceLight    = Color(0xFFFFFFFF);
-  static const Color onSurfaceLight  = Color(0xFF1A1A1A);
+  static const Color onSurfaceLight  = textPrimary;
   static const Color backgroundDark  = Color(0xFF121212);
   static const Color surfaceDark     = Color(0xFF1E1E1E);
   static const Color onSurfaceDark   = Color(0xFFE8E8E8);
 
-  // 그라디언트 정의
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [Color(0xFF5C6BC0), Color(0xFF3F51B5), Color(0xFF303F9F)],
+    colors: [primary, primary],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -38,30 +72,10 @@ class AppTheme {
     end: Alignment.bottomRight,
   );
 
-  // 공통 그림자
-  static List<BoxShadow> get cardShadow => [
-    (const BoxShadow(
-      color: Color(0xFF3F51B5),
-      blurRadius: 12,
-      offset: Offset(0, 4),
-      spreadRadius: 0,
-    )).scale(0.08),
-    const BoxShadow(
-      color: Color(0x0F000000),
-      blurRadius: 8,
-      offset: Offset(0, 2),
-    ),
-  ];
+  static List<BoxShadow> get cardShadow => const [];
+  static List<BoxShadow> get buttonShadow => const [];
 
-  static List<BoxShadow> get buttonShadow => [
-    const BoxShadow(
-      color: Color(0x663F51B5),
-      blurRadius: 16,
-      offset: Offset(0, 6),
-    ),
-  ];
-
-  // Noto Sans Lao fallback
+  // ── 라오어 글꼴 (기존 동작 그대로) ────────────────────────────
   static List<String> get notoSansLaoFallback {
     final f = GoogleFonts.notoSansLao().fontFamily;
     return f == null ? const [] : [f];
@@ -69,160 +83,180 @@ class AppTheme {
 
   static TextStyle get textStyleLaoPrimary => GoogleFonts.notoSansLao();
 
-  // ── Light Theme ───────────────────────────────────────────────
+  // ── Light Theme (A안 v2) ──────────────────────────────────────
   static ThemeData get light {
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radiusButton),
+    );
+    final inputShape = BorderRadius.circular(radiusInput);
+
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      // 기본 폰트는 시스템 폰트 사용
-      // 라오어 전용 폰트(NotoSansLao)는 locale 감지 후 별도 적용
-      // (app_localizations.dart의 DefaultTextStyle.merge로 처리)
       colorScheme: const ColorScheme.light(
-        primary: indigoBlue,
+        primary: primary,
         onPrimary: white,
-        secondary: gold,
-        onSecondary: Color(0xFF1A1A1A),
-        surface: surfaceLight,
-        onSurface: onSurfaceLight,
-        surfaceContainerHighest: Color(0xFFEEEEEE),
+        primaryContainer: primarySoft,
+        onPrimaryContainer: textPrimary,
+        secondary: primary,
+        onSecondary: white,
+        error: danger,
+        onError: white,
+        surface: background,
+        onSurface: textPrimary,
+        onSurfaceVariant: textSecondary,
+        outline: inputBorder,
+        outlineVariant: line,
+        surfaceContainerHighest: surfaceSubtle,
       ),
-      scaffoldBackgroundColor: backgroundLight,
+      scaffoldBackgroundColor: background,
 
-      // AppBar — 그라디언트 효과를 위해 flexibleSpace 사용 유도
       appBarTheme: const AppBarTheme(
-        backgroundColor: indigoBlue,
-        foregroundColor: white,
+        backgroundColor: background,
+        foregroundColor: textPrimary,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         centerTitle: true,
+        shape: Border(bottom: BorderSide(color: line, width: 1)),
         titleTextStyle: TextStyle(
-          color: white,
+          color: textPrimary,
           fontSize: 18,
+          height: 1.5,
           fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
         ),
       ),
 
-      // ElevatedButton — 그라디언트 느낌 + 그림자
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: indigoBlue,
+          backgroundColor: primary,
           foregroundColor: white,
-          elevation: 4,
-          shadowColor: const Color(0x663F51B5),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-          ),
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          minimumSize: const Size(64, buttonHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          shape: buttonShape,
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
 
-      // OutlinedButton — 세련된 테두리
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: white,
+          minimumSize: const Size(64, buttonHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          shape: buttonShape,
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+      ),
+
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: indigoBlue,
-          side: const BorderSide(color: indigoBlue, width: 1.5),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-          ),
+          foregroundColor: textPrimary,
+          side: const BorderSide(color: line, width: 1),
+          minimumSize: const Size(64, buttonHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          shape: buttonShape,
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
 
-      // TextButton
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: indigoBlue,
-          textStyle: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          foregroundColor: primary,
+          minimumSize: const Size(48, buttonHeight),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
 
-      // Card — 미세 그림자 + 둥근 곡률
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(buttonHeight, buttonHeight),
+        ),
+      ),
+
       cardTheme: CardThemeData(
         elevation: 0,
-        color: surfaceLight,
+        color: background,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(radiusCard),
+          side: const BorderSide(color: line, width: 1),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
       ),
 
-      // InputDecoration — 세련된 텍스트필드
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFF5F7FF),
+        fillColor: surfaceSubtle,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+          borderRadius: inputShape,
+          borderSide: const BorderSide(color: inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+          borderRadius: inputShape,
+          borderSide: const BorderSide(color: inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: indigoBlue, width: 2),
+          borderRadius: inputShape,
+          borderSide: const BorderSide(color: primary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.red),
+          borderRadius: inputShape,
+          borderSide: const BorderSide(color: danger),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.red, width: 2),
+          borderRadius: inputShape,
+          borderSide: const BorderSide(color: danger, width: 2),
         ),
-        labelStyle: const TextStyle(color: Color(0xFF888888)),
-        hintStyle: const TextStyle(color: Color(0xFFBBBBBB)),
+        labelStyle: const TextStyle(color: textSecondary),
+        hintStyle: const TextStyle(color: textSecondary),
       ),
 
-      // Chip
       chipTheme: ChipThemeData(
-        backgroundColor: const Color(0xFFF0F2FF),
-        selectedColor: indigoBlue,
+        backgroundColor: surfaceSubtle,
+        selectedColor: primary,
         labelStyle: const TextStyle(fontSize: 13),
+        side: const BorderSide(color: line),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(radiusChip),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       ),
 
-      // Divider
       dividerTheme: const DividerThemeData(
-        color: Color(0xFFEEEEEE),
+        color: line,
         thickness: 1,
         space: 1,
       ),
     );
 
     final sansLao = GoogleFonts.notoSansLao().fontFamily!;
-    return base.copyWith(
-      textTheme: base.textTheme.apply(
-        fontFamilyFallback: [sansLao],
-      ),
+    final t = base.textTheme;
+    final textTheme = t.copyWith(
+      titleLarge: t.titleLarge?.copyWith(fontSize: 22, height: 1.5, fontWeight: FontWeight.w700),
+      titleMedium: t.titleMedium?.copyWith(fontSize: 18, height: 1.5, fontWeight: FontWeight.w700),
+      titleSmall: t.titleSmall?.copyWith(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600),
+      bodyLarge: t.bodyLarge?.copyWith(fontSize: 16, height: 1.5, fontWeight: FontWeight.w400),
+      bodyMedium: t.bodyMedium?.copyWith(fontSize: 14, height: 1.5, fontWeight: FontWeight.w400),
+      bodySmall: t.bodySmall?.copyWith(fontSize: 12, height: 1.5, fontWeight: FontWeight.w400),
+      labelLarge: t.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+    ).apply(
+      fontFamilyFallback: [sansLao],
+      bodyColor: textPrimary,
+      displayColor: textPrimary,
     );
+
+    return base.copyWith(textTheme: textTheme);
   }
 
-  // ── Dark Theme ────────────────────────────────────────────────
+  // ── Dark Theme (v2.0 그대로 보존 · 현재 미사용) ─────────────────
   static ThemeData get dark {
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      // 기본 폰트는 시스템 폰트 사용
-      // 라오어 전용 폰트(NotoSansLao)는 locale 감지 후 별도 적용
-      // (app_localizations.dart의 DefaultTextStyle.merge로 처리)
       colorScheme: const ColorScheme.dark(
         primary: indigoBlue,
         onPrimary: white,

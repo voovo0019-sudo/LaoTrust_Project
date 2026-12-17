@@ -1,68 +1,48 @@
 ﻿import 'package:flutter/material.dart';
 import '../../../core/app_localizations.dart';
 import '../../../core/firebase_service.dart';
+import '../../../core/theme.dart';
 
-/// 환영 메시지: Phone Auth + Google 로그인 모두 지원
+/// 홈 큰 제목 (A안 v2, 2026-12-17)
+/// 로그인 상태이고 이름이 있으면: "{이름}님, 무엇을 도와드릴까요?" (번역 키 home_greeting_named)
+/// 로그아웃이거나 이름이 없으면: "어떤 도움이 필요하세요?" (번역 키 section_expert_headline)
+/// 이름 찾는 순서는 이전 판 그대로: 전화번호 끝 4자리 → Google 표시 이름 → 이메일 앞부분
 class WelcomeBanner extends StatelessWidget {
   const WelcomeBanner({super.key});
 
+  static const TextStyle _headlineStyle = TextStyle(
+    fontSize: 22.0,
+    height: 1.5,
+    fontWeight: FontWeight.w700,
+    color: AppTheme.textPrimary,
+  );
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 1),
-      child: StreamBuilder(
-        stream: auth.authStateChanges(),
-        builder: (context, snapshot) {
-          final user = snapshot.data;
-          if (user == null) return const SizedBox.shrink();
-
-          // Phone 로그인: 마지막 4자리
+    return StreamBuilder(
+      stream: auth.authStateChanges(),
+      builder: (context, snapshot) {
+        final user = snapshot.data;
+        String name = '';
+        if (user != null) {
           final phone = user.phoneNumber ?? '';
           final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
           if (digits.length >= 4) {
-            final last4 = digits.substring(digits.length - 4);
-            final text = context.l10n('welcome_message_prefix') +
-                last4 +
-                context.l10n('welcome_message_suffix');
-            return Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                text,
-                style: const TextStyle(
-                  color: Color(0xFF1E293B),
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.1,
-                ),
-              ),
-            );
+            name = digits.substring(digits.length - 4);
+          } else {
+            final displayName = user.displayName?.trim() ?? '';
+            final email = user.email ?? '';
+            final emailPrefix = email.contains('@') ? email.split('@').first : email;
+            name = displayName.isNotEmpty ? displayName : emailPrefix;
           }
+        }
 
-          // Google 로그인: displayName 또는 email 앞부분
-          final displayName = user.displayName?.trim() ?? '';
-          final email = user.email ?? '';
-          final emailPrefix = email.contains('@') ? email.split('@').first : email;
-          final name = displayName.isNotEmpty
-              ? displayName
-              : (emailPrefix.isNotEmpty ? emailPrefix : '');
+        final String text = name.isNotEmpty
+            ? context.l10n('home_greeting_named').replaceAll('{name}', name)
+            : context.l10n('section_expert_headline');
 
-          if (name.isEmpty) return const SizedBox.shrink();
-
-          final text = context.l10n('welcome_message_prefix') +
-              name +
-              context.l10n('welcome_message_suffix');
-          return Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              text,
-              style: const TextStyle(
-                color: Color(0xFF1E293B),
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.1,
-              ),
-            ),
-          );
-        },
-      ),
+        return Text(text, style: _headlineStyle);
+      },
     );
   }
 }

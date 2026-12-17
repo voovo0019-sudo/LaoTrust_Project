@@ -393,13 +393,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       key: const ValueKey('main'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_currentView == HomeView.main)
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppTheme.contentMaxWidth),
-              child: const WelcomeBanner(),
-            ),
-          ),
         Expanded(
           child: SingleChildScrollView(
             controller: _scrollController,
@@ -414,15 +407,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(height: 8),
                     _buildSearchBar(context),
                     const SizedBox(height: 20),
-                    Text(
-                      context.l10n('section_expert_headline'),
-                      style: const TextStyle(
-                        fontSize: 22.0,
-                        height: 1.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
+                    const WelcomeBanner(),
                     const SizedBox(height: 12),
                     Text(
                       context.l10n('section_expert_services'),

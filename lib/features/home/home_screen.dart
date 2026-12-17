@@ -1320,6 +1320,16 @@ class _NearbyExpertsSectionBodyState
               icon: _iconForCategory(category, subCategory),
               subtitle: context.l10n('experts_nearby_subtitle'),
               categoryLabel: category.isNotEmpty ? context.l10n(category) : null,
+              onRequestQuote: category.isNotEmpty
+                  ? () {
+                      context.push(
+                        '/wizard',
+                        extra: <String, dynamic>{
+                          'categoryKey': category,
+                        },
+                      );
+                    }
+                  : null,
               commanderApproved: isVerified,
               onTap: () {
                 context.push(
@@ -1351,6 +1361,7 @@ class ExpertCard extends StatefulWidget {
     this.photoUrl,
     this.distanceKm,
     this.categoryLabel,
+    this.onRequestQuote,
   });
 
   final String name;
@@ -1365,6 +1376,8 @@ class ExpertCard extends StatefulWidget {
   final double? distanceKm;
   /// 전문가 분야 이름 (번역된 글자). 없으면 표시하지 않음
   final String? categoryLabel;
+  /// 견적 요청 버튼을 눌렀을 때 동작. 없으면 버튼 대신 화살표 표시
+  final VoidCallback? onRequestQuote;
 
   @override
   State<ExpertCard> createState() => _ExpertCardState();
@@ -1507,7 +1520,24 @@ class _ExpertCardState extends State<ExpertCard> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                if (widget.onRequestQuote != null)
+                  OutlinedButton(
+                    onPressed: widget.onRequestQuote,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    child: Text(
+                      context.l10n('expert_card_request_quote'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        fontFamilyFallback: AppTheme.notoSansLaoFallback,
+                      ),
+                      maxLines: 1,
+                    ),
+                  )
+                else
+                  const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
               ],
             ),
           ),

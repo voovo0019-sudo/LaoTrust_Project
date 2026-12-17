@@ -294,6 +294,7 @@
   "experts_nearby_title": "Nearby experts",
   "experts_nearby_empty": "No experts nearby",
   "experts_nearby_subtitle": "See experts you can connect with now",
+  "expert_card_request_quote": "Get a quote",
   "distance_calculating": "Calculating distance...",
   "distance_from_me": "From your location {km}km",
   "home_logged_in_greeting": "{last4}",

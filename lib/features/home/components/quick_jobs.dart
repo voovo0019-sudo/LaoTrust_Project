@@ -186,8 +186,37 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
     );
   }
 
-  final PageController _pageController = PageController(viewportFraction: 0.48);
-  int _currentPage = 0;
+  final ScrollController _jobsScrollController = ScrollController();
+
+  void _scrollJobsBy(double delta) {
+    if (!_jobsScrollController.hasClients) return;
+    final position = _jobsScrollController.position;
+    final double target = (position.pixels + delta).clamp(position.minScrollExtent, position.maxScrollExtent);
+    _jobsScrollController.animateTo(
+      target,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  Widget _jobsArrowButton({required IconData icon, required String tooltip, required VoidCallback onTap}) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppTheme.background,
+        shape: const CircleBorder(side: BorderSide(color: AppTheme.line)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(icon, color: AppTheme.textPrimary),
+          ),
+        ),
+      ),
+    );
+  }
 
   int _createdAtMillis(dynamic v) {
     if (v is Timestamp) return v.millisecondsSinceEpoch;
@@ -291,7 +320,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _jobsScrollController.dispose();
     super.dispose();
   }
 
@@ -673,24 +702,42 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
               };
             }).toList();
 
-            final jobs = <Map<String, dynamic>>[
+            final allJobs = <Map<String, dynamic>>[
               ...realJobs,
               ...sampleJobs,
             ];
-            return Column(
-              children: [
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final cardWidth = (constraints.maxWidth * 0.46).clamp(200.0, 300.0);
-                    return SizedBox(
-                      height: 236,
-                      child: PageView.builder(
-                    controller: _pageController,
-                    padEnds: false,
-                    onPageChanged: (page) {
-                      setState(() => _currentPage = page);
-                    },
+            final DateTime nowForSort = DateTime.now();
+            bool isExpiredJob(Map<String, dynamic> j) {
+              final t = j['deadlineAt'];
+              DateTime? d;
+              if (t is DateTime) {
+                d = t;
+              } else if (t is Timestamp) {
+                d = t.toDate();
+              } else if (t is int) {
+                d = DateTime.fromMillisecondsSinceEpoch(t);
+              }
+              return d != null && d.isBefore(nowForSort);
+            }
+
+            final jobs = <Map<String, dynamic>>[
+              ...allJobs.where((j) => !isExpiredJob(j)),
+              ...allJobs.where(isExpiredJob),
+            ];
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final bool wide = constraints.maxWidth >= 900;
+                final double cardWidth = wide
+                    ? ((constraints.maxWidth - AppTheme.space12 * 2) / 3).clamp(240.0, 360.0)
+                    : 240.0;
+                final Widget jobList = SizedBox(
+                  height: 252,
+                  child: ListView.separated(
+                    controller: _jobsScrollController,
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.zero,
                     itemCount: jobs.length,
+                    separatorBuilder: (context, index) => const SizedBox(width: AppTheme.space12),
                     itemBuilder: (context, index) {
                       final job = jobs[index];
                       final bool isSample = job['isSample'] == true;
@@ -716,6 +763,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                       const totalHours = 24.0;
                       final remainingHours = remaining.inMinutes / 60.0;
                       final progress = (remainingHours / totalHours).clamp(0.0, 1.0);
+                      final bool expired = remaining.isNegative;
                       final title = _displayJobTitle(context, job);
                       final location = _displayJobLocation(context, job);
                       final salary = _displayJobSalary(context, job);
@@ -723,94 +771,99 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                       final bool ownJob = _isOwnJob(job);
                       final lang = Localizations.localeOf(context).languageCode;
 
-                      return AnimatedScale(
-                        scale: _currentPage == index ? 1.0 : 0.96,
-                        duration: const Duration(milliseconds: 300),
-                        child: SizedBox(
-                          width: cardWidth,
-                          child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(28.0),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.05),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(28.0),
-                              onTap: () => _showQuickJobDetailsDialog(context: context, job: job),
+                      return SizedBox(
+                        width: cardWidth,
+                        child: Material(
+                          color: AppTheme.background,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                            side: const BorderSide(color: AppTheme.line),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () => _showQuickJobDetailsDialog(context: context, job: job),
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppTheme.space16),
                               child: Column(
-                                mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Row(
                                     children: [
-                                      Flexible(
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: remainingHours < 3 ? const Color(0xFFFCEBEB) : const Color(0xFFFAEEDA),
-                                            borderRadius: BorderRadius.circular(28.0),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(Icons.access_time, size: 12, color: remainingHours < 3 ? const Color(0xFFA32D2D) : const Color(0xFF854F0B)),
-                                              const SizedBox(width: 4),
-                                              Flexible(
-                                                child: Text(
-                                                  remaining.isNegative ? context.l10n('job_deadline_passed') : context.t('job_deadline_left').replaceAll('{h}', remainingHours.toStringAsFixed(0)),
-                                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: remainingHours < 3 ? const Color(0xFFA32D2D) : const Color(0xFF854F0B)),
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ],
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: expired ? AppTheme.surfaceSubtle : AppTheme.successBg,
+                                          borderRadius: BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          expired
+                                              ? context.l10n('job_deadline_passed')
+                                              : (kQuickJobUiText['recruiting']?[lang] ?? 'Recruiting'),
+                                          style: _qjTextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: expired ? AppTheme.textSecondary : AppTheme.successText,
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(color: const Color(0xFFE1F5EE), borderRadius: BorderRadius.circular(28.0)),
-                                        child: Text(kQuickJobUiText['recruiting']?[lang] ?? 'Recruiting', style: const TextStyle(fontSize: 11, color: Color(0xFF0F6E56))),
-                                      ),
+                                      if (!expired) ...[
+                                        const SizedBox(width: 8),
+                                        Flexible(
+                                          child: Text(
+                                            context.t('job_deadline_left').replaceAll('{h}', remainingHours.toStringAsFixed(0)),
+                                            style: _qjTextStyle(
+                                              fontSize: 12,
+                                              color: remainingHours < 3 ? AppTheme.danger : AppTheme.textSecondary,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                   const SizedBox(height: 10),
-                                  Text(title, style: _qjTextStyle(fontWeight: FontWeight.bold, fontSize: 16), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                  Text(
+                                    title,
+                                    style: _qjTextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppTheme.textPrimary),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                   const SizedBox(height: 4),
-                                  Text(salary, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A)), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                  Text(
+                                    salary,
+                                    style: _qjTextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: AppTheme.primary),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                   const SizedBox(height: 6),
                                   Row(
                                     children: [
-                                      Icon(Icons.location_on, size: 13, color: Colors.grey.shade500),
-                                      const SizedBox(width: 3),
-                                      Flexible(child: Text(location, style: _qjTextStyle(fontSize: 11, color: Colors.grey.shade700), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                                      const Icon(Icons.location_on_outlined, size: 14, color: AppTheme.textSecondary),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          location,
+                                          style: _qjTextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
                                     ],
                                   ),
-                                  const SizedBox(height: 10),
+                                  const Spacer(),
                                   if (ownJob)
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         IconButton(
-                                          icon: const Icon(Icons.edit_outlined, color: Color(0xFF1E3A8A), size: 18),
+                                          icon: const Icon(Icons.edit_outlined, color: AppTheme.textSecondary, size: 20),
                                           tooltip: context.l10n('quick_job_edit_action'),
-                                          padding: EdgeInsets.zero,
-                                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                                           onPressed: () => _openEditJob(context, job: job, title: title, location: location, salary: salary, detail: detail, deadlineAt: deadlineResolved),
                                         ),
                                         IconButton(
-                                          icon: const Icon(Icons.delete_outline, color: Color(0xFF1E3A8A), size: 18),
+                                          icon: const Icon(Icons.delete_outline, color: AppTheme.textSecondary, size: 20),
                                           tooltip: context.l10n('quick_job_delete_action'),
-                                          padding: EdgeInsets.zero,
-                                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                                           onPressed: () {
                                             final id = job['documentId']?.toString();
                                             if (id != null && id.isNotEmpty) _deleteJobAfterConfirm(context, id);
@@ -822,24 +875,21 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                                     SizedBox(
                                       width: double.infinity,
                                       child: ElevatedButton(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: const Color(0xFF1E3A8A),
-                                          foregroundColor: Colors.white,
-                                          padding: const EdgeInsets.symmetric(vertical: 10),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28.0)),
-                                        ),
                                         onPressed: () => _showQuickJobDetailsDialog(context: context, job: job),
-                                        child: Text(kQuickJobUiText['apply_now']?[lang] ?? 'Apply now', style: const TextStyle(fontSize: 13)),
+                                        child: Text(
+                                          kQuickJobUiText['apply_now']?[lang] ?? 'Apply now',
+                                          style: _qjTextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                                        ),
                                       ),
                                     ),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: 8),
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(4),
                                     child: LinearProgressIndicator(
                                       value: progress,
                                       minHeight: 3,
-                                      backgroundColor: Colors.grey.shade200,
-                                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF1E3A8A)),
+                                      backgroundColor: AppTheme.line,
+                                      valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
                                     ),
                                   ),
                                 ],
@@ -850,40 +900,38 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                       );
                     },
                   ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(
-                    jobs.length,
-                    (index) => GestureDetector(
-                      onTap: () {
-                        _pageController.animateToPage(
-                          index,
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                        );
-                        setState(() => _currentPage = index);
-                      },
-                      behavior: HitTestBehavior.opaque,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        width: _currentPage == index ? 20 : 6,
-                        height: 6,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        decoration: BoxDecoration(
-                          color: _currentPage == index
-                              ? const Color(0xFF1E3A8A)
-                              : Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(28.0),
+                );
+                final double step = cardWidth + AppTheme.space12;
+                return Stack(
+                  children: [
+                    jobList,
+                    Positioned(
+                      left: 4,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _jobsArrowButton(
+                          icon: Icons.chevron_left,
+                          tooltip: MaterialLocalizations.of(context).previousPageTooltip,
+                          onTap: () => _scrollJobsBy(-step),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ],
+                    Positioned(
+                      right: 4,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _jobsArrowButton(
+                          icon: Icons.chevron_right,
+                          tooltip: MaterialLocalizations.of(context).nextPageTooltip,
+                          onTap: () => _scrollJobsBy(step),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             );
                   },
                 );
@@ -898,7 +946,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
       stream: auth.authStateChanges(),
       builder: (context, __) {
         return InkWell(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppTheme.radiusCard),
           onTap: () async {
             await finalizeAppAuthState();
             if (!context.mounted) return;
@@ -927,36 +975,35 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
           },
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.space16, vertical: AppTheme.space12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(28.0),
-              border: Border.all(color: const Color(0xFF1E3A8A), width: 1.0),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 4,
-                  spreadRadius: 0,
-                  offset: Offset(0, 2),
-                ),
-              ],
+              color: AppTheme.surfaceSubtle,
+              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+              border: Border.all(color: AppTheme.line, width: 1.0),
             ),
             child: Row(
               children: [
-                const Icon(Icons.add_circle_outline, color: Color(0xFF1E3A8A), size: 32),
-                const SizedBox(width: 12),
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(
+                    color: AppTheme.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.add, color: Colors.white, size: 22),
+                ),
+                const SizedBox(width: AppTheme.space12),
                 Expanded(
                   child: Text(
                     context.l10n('quick_job_post_card_title'),
-                    style: const TextStyle(
-                      color: Color(0xFF1E3A8A),
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.2,
+                    style: _qjTextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: Color(0xFF1E3A8A)),
+                const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
               ],
             ),
           ),

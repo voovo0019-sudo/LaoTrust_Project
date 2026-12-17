@@ -154,7 +154,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppTheme.background,
       appBar: _buildAppBar(),
       body: PopScope(
         canPop: _currentView == HomeView.main,
@@ -365,41 +365,53 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       key: const ValueKey('main'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_currentView == HomeView.main) const WelcomeBanner(),
+        if (_currentView == HomeView.main)
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: AppTheme.contentMaxWidth),
+              child: const WelcomeBanner(),
+            ),
+          ),
         Expanded(
           child: SingleChildScrollView(
             controller: _scrollController,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.only(left: 20, right: 20, top: 0, bottom: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 4),
-                _buildSearchBar(context),
-                const SizedBox(height: 4),
-                Text(
-                  context.l10n('section_expert_headline'),
-                  style: const TextStyle(
-                    fontSize: 18.0,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Noto Sans',
-                    letterSpacing: 0.1,
-                  ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: AppTheme.contentMaxWidth),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 8),
+                    _buildSearchBar(context),
+                    const SizedBox(height: 20),
+                    Text(
+                      context.l10n('section_expert_headline'),
+                      style: const TextStyle(
+                        fontSize: 22.0,
+                        height: 1.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      context.l10n('section_expert_services'),
+                      style: kHomeSectionTitleTextStyle,
+                    ),
+                    const SizedBox(height: 10),
+                    CategoryGrid(
+                      onCategorySelected: (labelKey) => _openWizard(labelKey),
+                    ),
+                    const SizedBox(height: 24),
+                    _buildNearbyExpertsSection(),
+                    const SizedBox(height: 16),
+                    QuickJobsSection(firebaseService: _firebaseService),
+                    const SizedBox(height: 24),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  context.l10n('section_expert_services'),
-                  style: kHomeSectionTitleTextStyle,
-                ),
-                const SizedBox(height: 2),
-                CategoryGrid(
-                  onCategorySelected: (labelKey) => _openWizard(labelKey),
-                ),
-                _buildNearbyExpertsSection(),
-                const SizedBox(height: 8),
-                QuickJobsSection(firebaseService: _firebaseService),
-                const SizedBox(height: 8),
-              ],
+              ),
             ),
           ),
         ),
@@ -488,44 +500,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildSearchBar(BuildContext context) {
+    final BorderRadius radius = BorderRadius.circular(AppTheme.radiusInput);
     return Material(
-      color: Colors.transparent,
+      color: AppTheme.surfaceSubtle,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: const BorderSide(color: AppTheme.inputBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(28.0),
         onTap: () => _openSearchDialog(context),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(28.0),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 4,
-                spreadRadius: 0,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.search, color: Colors.grey.shade600, size: 22),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  context.l10n('search_placeholder'),
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 14,
-                    fontFamily: 'Noto Sans',
-                    letterSpacing: 0.1,
+        child: SizedBox(
+          height: AppTheme.searchHeight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.space16),
+            child: Row(
+              children: [
+                const Icon(Icons.search, color: AppTheme.textSecondary, size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    context.l10n('search_placeholder'),
+                    style: const TextStyle(
+                      color: AppTheme.textSecondary,
+                      fontSize: 15,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

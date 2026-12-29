@@ -250,6 +250,16 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
     );
   }
 
+  Widget _dialogBody({required double padding, required Widget child}) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(padding),
+        child: child,
+      ),
+    );
+  }
+
   int _createdAtMillis(dynamic v) {
     if (v is Timestamp) return v.millisecondsSinceEpoch;
     if (v is DateTime) return v.millisecondsSinceEpoch;
@@ -271,7 +281,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
     final goProfile = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
         title: Text(context.l10n('quick_job_login_required_title')),
         content: Text(context.l10n('quick_job_login_required_message')),
         actions: [
@@ -297,7 +307,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
         title: Text(context.l10n('quick_job_delete_confirm_title')),
         content: Text(context.l10n('quick_job_delete_confirm_message')),
         actions: [
@@ -307,6 +317,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.danger),
             child: Text(context.l10n('quick_job_delete_action')),
           ),
         ],
@@ -413,28 +424,28 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                 ? ctx.l10n('job_deadline_passed')
                 : ctx.l10n('job_deadline_left').replaceAll('{h}', remH!.toStringAsFixed(0)));
         return Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
+          child: _dialogBody(
+            padding: 20,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(titleLine, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                Text(titleLine, style: const TextStyle(fontSize: 18, height: 1.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
                 if (deadlineText.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: urgent ? const Color(0xFFFCEBEB) : const Color(0xFFFAEEDA),
-                      borderRadius: BorderRadius.circular(28),
+                      color: AppTheme.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.access_time, size: 13, color: urgent ? const Color(0xFFA32D2D) : const Color(0xFF854F0B)),
+                        Icon(Icons.access_time, size: 13, color: urgent ? AppTheme.danger : AppTheme.textSecondary),
                         const SizedBox(width: 4),
-                        Text(deadlineText, style: TextStyle(fontSize: 12, color: urgent ? const Color(0xFFA32D2D) : const Color(0xFF854F0B))),
+                        Text(deadlineText, style: TextStyle(fontSize: 12, color: urgent ? AppTheme.danger : AppTheme.textSecondary)),
                       ],
                     ),
                   ),
@@ -443,12 +454,12 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: const Color(0xFFE6F1FB), borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: AppTheme.primarySoft, borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
                   child: Column(
                     children: [
-                      Text(kQuickJobUiText['wage_label']?[lang] ?? 'Pay', style: const TextStyle(fontSize: 12, color: Color(0xFF185FA5))),
+                      Text(kQuickJobUiText['wage_label']?[lang] ?? 'Pay', style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                       const SizedBox(height: 2),
-                      Text(salaryLine, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0C447C))),
+                      Text(salaryLine, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, height: 1.5, fontWeight: FontWeight.w700, color: AppTheme.primary)),
                     ],
                   ),
                 ),
@@ -457,11 +468,11 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                 if (dl != null) ...[
                   Row(
                     children: [
-                      Icon(Icons.calendar_today_outlined, size: 14, color: Colors.grey.shade500),
+                      const Icon(Icons.calendar_today_outlined, size: 16, color: AppTheme.textSecondary),
                       const SizedBox(width: 6),
                       Text(
                         '${dl.year}-${dl.month.toString().padLeft(2, '0')}-${dl.day.toString().padLeft(2, '0')} ${dl.hour.toString().padLeft(2, '0')}:${dl.minute.toString().padLeft(2, '0')}',
-                        style: _qjTextStyle(fontSize: 13, color: Colors.grey.shade600),
+                        style: _qjTextStyle(fontSize: 14, color: AppTheme.textSecondary),
                       ),
                     ],
                   ),
@@ -469,18 +480,18 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                 ],
                 Row(
                   children: [
-                    Icon(Icons.location_on, size: 16, color: Colors.grey.shade500),
+                    const Icon(Icons.location_on_outlined, size: 16, color: AppTheme.textSecondary),
                     const SizedBox(width: 6),
-                    Expanded(child: Text('${ctx.l10n('location')}: $locationLine', style: _qjTextStyle(fontSize: 13))),
+                    Expanded(child: Text('${ctx.l10n('location')}: $locationLine', style: _qjTextStyle(fontSize: 14))),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.assignment_outlined, size: 16, color: Colors.grey.shade500),
+                    const Icon(Icons.assignment_outlined, size: 16, color: AppTheme.textSecondary),
                     const SizedBox(width: 6),
-                    Expanded(child: Text('${ctx.l10n('detail')}: $detailLine', style: _qjTextStyle(fontSize: 13))),
+                    Expanded(child: Text('${ctx.l10n('detail')}: $detailLine', style: _qjTextStyle(fontSize: 14))),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -488,16 +499,10 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.of(ctx).pop(),
-                      child: Text(ctx.l10n('confirm')),
+                      child: Text(ctx.l10n('quick_job_dialog_cancel')),
                     ),
                     const Spacer(),
                     ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1E3A8A),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                      ),
                       onPressed: () async {
                         final lang = Localizations.localeOf(ctx).languageCode;
 
@@ -587,31 +592,32 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                             builder: (dCtx) {
                               final dLang = Localizations.localeOf(dCtx).languageCode;
                               return Dialog(
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
+                                child: _dialogBody(
+                                  padding: 24,
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Container(
                                         width: 64,
                                         height: 64,
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFF1E3A8A).withValues(alpha: 0.1),
+                                        decoration: const BoxDecoration(
+                                          color: AppTheme.primarySoft,
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(Icons.check_circle_outline, color: Color(0xFF1E3A8A), size: 36),
+                                        child: const Icon(Icons.check_circle_outline, color: AppTheme.primary, size: 36),
                                       ),
                                       const SizedBox(height: 16),
                                       Text(
                                         kQuickJobUiText['apply_success_title']?[dLang] ?? 'Applied! 🎉',
-                                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(fontSize: 22, height: 1.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
                                         kQuickJobUiText['apply_success_body']?[dLang] ?? 'The employer will contact you soon 😊',
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+                                        style: const TextStyle(fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
                                       ),
                                       if (contact.isNotEmpty) ...[
                                         const SizedBox(height: 16),
@@ -619,24 +625,26 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                                           width: double.infinity,
                                           padding: const EdgeInsets.all(14),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFE6F1FB),
-                                            borderRadius: BorderRadius.circular(16),
+                                            color: AppTheme.primarySoft,
+                                            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
                                           ),
                                           child: Column(
                                             children: [
                                               Text(
                                                 kQuickJobUiText['apply_contact_label']?[dLang] ?? 'Employer Contact',
-                                                style: const TextStyle(fontSize: 12, color: Color(0xFF185FA5)),
+                                                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                                               ),
                                               const SizedBox(height: 4),
                                               Row(
                                                 mainAxisAlignment: MainAxisAlignment.center,
                                                 children: [
-                                                  const Icon(Icons.phone_outlined, size: 16, color: Color(0xFF0C447C)),
+                                                  const Icon(Icons.phone_outlined, size: 16, color: AppTheme.primary),
                                                   const SizedBox(width: 6),
-                                                  Text(
-                                                    contact,
-                                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0C447C)),
+                                                  Flexible(
+                                                    child: Text(
+                                                      contact,
+                                                      style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w700, color: AppTheme.primary),
+                                                    ),
                                                   ),
                                                 ],
                                               ),
@@ -647,7 +655,8 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                                         const SizedBox(height: 16),
                                         Text(
                                           kQuickJobUiText['apply_no_contact']?[dLang] ?? 'No contact info',
-                                          style: TextStyle(fontSize: 13, color: Colors.grey.shade500),
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
                                         ),
                                       ],
                                       const SizedBox(height: 20),
@@ -655,15 +664,9 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                                         width: double.infinity,
                                         child: ElevatedButton(
                                           onPressed: () => Navigator.of(dCtx).pop(),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: const Color(0xFF1E3A8A),
-                                            foregroundColor: Colors.white,
-                                            padding: const EdgeInsets.symmetric(vertical: 14),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                                          ),
                                           child: Text(
-                                            kQuickJobUiText['apply_success_title']?[dLang] != null ? '확인' : 'OK',
-                                            style: const TextStyle(fontWeight: FontWeight.bold),
+                                            dCtx.l10n('confirm'),
+                                            style: _qjTextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                                           ),
                                         ),
                                       ),
@@ -675,7 +678,10 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                           );
                         }
                       },
-                      child: Text(kQuickJobUiText['apply_now']?[lang] ?? 'Apply now'),
+                      child: Text(
+                        kQuickJobUiText['apply_now']?[lang] ?? 'Apply now',
+                        style: _qjTextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),

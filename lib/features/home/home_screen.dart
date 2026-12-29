@@ -1432,9 +1432,7 @@ class _ExpertCardState extends State<ExpertCard> {
   Widget build(BuildContext context) {
     final distanceText = _isCalculating
         ? context.l10n('distance_calculating')
-        : context
-            .l10n('distance_from_me')
-            .replaceAll('{km}', (_distanceKm ?? 0).toStringAsFixed(1));
+        : '${(_distanceKm ?? 0).toStringAsFixed(1)}km';
 
     Widget avatar = CircleAvatar(
       radius: 24,

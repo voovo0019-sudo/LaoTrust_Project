@@ -180,6 +180,9 @@ class LaoTrustApp extends ConsumerWidget {
     return FutureBuilder<Map<String, String>>(
       future: loadStringsForLocale(locale),
       builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const ColoredBox(color: AppTheme.background);
+        }
         final strings = snapshot.data ?? {};
         return MaterialApp.router(
           title: 'LaoTrust',

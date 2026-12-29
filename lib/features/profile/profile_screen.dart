@@ -133,7 +133,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n('error_update_failed'))),
+          SnackBar(content: Text(context.l10n('error_save_failed'))),
         );
       }
     } finally {

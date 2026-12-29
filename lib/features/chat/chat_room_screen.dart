@@ -116,7 +116,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       if (user == null || user.isAnonymous) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n('apply_login_required'))),
+            SnackBar(content: Text(context.l10n('login_required'))),
           );
         }
         return;

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/firebase_service.dart';
+import 'core/locale_service.dart';
 import 'core/offline_first_sync.dart';
 import 'core/push_notification_service.dart';
 import 'firebase_options.dart';
@@ -16,6 +17,9 @@ void main() async {
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
+
+  // 저장된 언어(없으면 기기 언어)로 앱을 시작한다.
+  await loadInitialAppLocale();
 
   // LT-08 미션02: Firebase 연동. 실패 시 앱은 Firebase 없이 동작.
   try {

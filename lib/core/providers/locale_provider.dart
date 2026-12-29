@@ -8,7 +8,7 @@ import '../locale_service.dart';
 
 class LocaleNotifier extends Notifier<Locale> {
   @override
-  Locale build() => const Locale('ko');
+  Locale build() => initialAppLocale;
 
   Future<void> setLocale(Locale locale) async {
     await saveLocale(locale);

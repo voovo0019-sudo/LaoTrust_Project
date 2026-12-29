@@ -21,11 +21,33 @@ const List<Locale> supportedLocales = [
   Locale('lo'),
 ];
 
-/// 저장된 로케일 복원. 없으면 [Locale('ko')].
+/// 앱 시작 언어. main()에서 [loadInitialAppLocale]이 채운다.
+Locale initialAppLocale = const Locale('ko');
+
+/// 앱을 켤 때 한 번 호출. 실패해도 앱 실행을 막지 않는다.
+Future<void> loadInitialAppLocale() async {
+  try {
+    initialAppLocale = await getSavedLocale();
+  } catch (_) {
+    initialAppLocale = _deviceDefaultLocale();
+  }
+}
+
+bool _isSupportedCode(String code) =>
+    supportedLocales.any((l) => l.languageCode == code);
+
+/// 기기 언어가 ko/en/lo면 그 언어, 그 밖이면 영어.
+Locale _deviceDefaultLocale() {
+  final code = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  return _isSupportedCode(code) ? Locale(code) : const Locale('en');
+}
+
+/// 저장된 로케일 복원. 고른 적이 없으면 기기 언어를 따른다.
 Future<Locale> getSavedLocale() async {
   final prefs = await SharedPreferences.getInstance();
-  final code = prefs.getString(_keyLocale) ?? 'ko';
-  return Locale(code);
+  final code = prefs.getString(_keyLocale);
+  if (code != null && _isSupportedCode(code)) return Locale(code);
+  return _deviceDefaultLocale();
 }
 
 /// 로케일 저장. 스위칭 시 호출.

@@ -342,9 +342,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       color: Colors.white,
       onSelected: widget.onLocaleChanged!,
       itemBuilder: (context) => [
-        PopupMenuItem(value: const Locale('ko'), child: Text(context.l10n('lang_ko'))),
-        PopupMenuItem(value: const Locale('lo'), child: Text(context.l10n('lang_lo'))),
-        PopupMenuItem(value: const Locale('en'), child: Text(context.l10n('lang_en'))),
+        const PopupMenuItem(value: Locale('ko'), child: Text('한국어')),
+        const PopupMenuItem(value: Locale('lo'), child: Text('ພາສາລາວ')),
+        const PopupMenuItem(value: Locale('en'), child: Text('English')),
       ],
       child: Container(
         height: 44,

@@ -1520,6 +1520,7 @@ class _ExpertCardState extends State<ExpertCard> {
                           const Icon(Icons.location_on_outlined, size: 14, color: AppTheme.textSecondary),
                           const SizedBox(width: 2),
                           Flexible(
+                            flex: _isCalculating ? 1 : 0,
                             child: Text(
                               distanceText,
                               style: const TextStyle(

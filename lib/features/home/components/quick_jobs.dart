@@ -918,9 +918,11 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                                     SizedBox(
                                       width: double.infinity,
                                       child: ElevatedButton(
-                                        onPressed: () => _showQuickJobDetailsDialog(context: context, job: job),
+                                        onPressed: expired ? null : () => _showQuickJobDetailsDialog(context: context, job: job),
                                         child: Text(
-                                          kQuickJobUiText['apply_now']?[lang] ?? 'Apply now',
+                                          expired
+                                              ? context.l10n('job_deadline_passed')
+                                              : (kQuickJobUiText['apply_now']?[lang] ?? 'Apply now'),
                                           style: _qjTextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                                         ),
                                       ),

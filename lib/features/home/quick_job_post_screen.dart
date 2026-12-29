@@ -16,10 +16,9 @@ import '../../core/location_service.dart';
 import '../../data/firestore_schema.dart';
 import '../../services/auth_service.dart';
 import '../universal_wizard/steps/wizard_common.dart';
+import '../../core/theme.dart';
 
 const String quickJobPostRouteName = '/quick-job-post';
-const Color _royalNavy = Color(0xFF1E293B);
-const Color _royalBlue = Color(0xFF1E3A8A);
 const Color _bgGray = Color(0xFFF8FAFC);
 
 class QuickJobPostScreen extends StatefulWidget {
@@ -298,55 +297,10 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
     return Scaffold(
       backgroundColor: _bgGray,
       appBar: AppBar(
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [_royalNavy, _royalBlue],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        toolbarHeight: 70,
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.work_outline, color: Colors.white, size: 22),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.isEditMode
-                      ? context.l10n('quick_job_post_edit_title')
-                      : context.l10n('quick_job_post_title'),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 17,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'LaoTrust',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.white.withValues(alpha: 0.75),
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-          ],
+        title: Text(
+          widget.isEditMode
+              ? context.l10n('quick_job_post_edit_title')
+              : context.l10n('quick_job_post_title'),
         ),
       ),
       body: SingleChildScrollView(
@@ -422,13 +376,13 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                       decoration: BoxDecoration(
                         border: Border.all(
                           color: _selectedJobType != null
-                              ? _royalBlue
+                              ? AppTheme.primary
                               : Colors.grey.shade300,
                           width: _selectedJobType != null ? 2 : 1,
                         ),
                         borderRadius: BorderRadius.circular(16),
                         color: _selectedJobType != null
-                            ? _royalBlue.withValues(alpha: 0.05)
+                            ? AppTheme.primary.withValues(alpha: 0.05)
                             : Colors.white,
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -438,7 +392,7 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                             Icons.badge_outlined,
                             size: 18,
                             color: _selectedJobType != null
-                                ? _royalBlue
+                                ? AppTheme.primary
                                 : Colors.grey.shade400,
                           ),
                           const SizedBox(width: 10),
@@ -454,14 +408,14 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                                     : FontWeight.normal,
                                 color: _selectedJobType == null
                                     ? Colors.grey.shade500
-                                    : _royalBlue,
+                                    : AppTheme.primary,
                               ),
                             ),
                           ),
                           Icon(
                             Icons.keyboard_arrow_down,
                             color: _selectedJobType != null
-                                ? _royalBlue
+                                ? AppTheme.primary
                                 : Colors.grey.shade400,
                           ),
                         ],
@@ -482,7 +436,7 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(color: _royalBlue, width: 2),
+                          borderSide: const BorderSide(color: AppTheme.primary, width: 2),
                         ),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       ),
@@ -585,10 +539,10 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                                               Container(
                                                 padding: const EdgeInsets.all(8),
                                                 decoration: BoxDecoration(
-                                                  color: _royalBlue.withValues(alpha: 0.1),
+                                                  color: AppTheme.primary.withValues(alpha: 0.1),
                                                   borderRadius: BorderRadius.circular(12),
                                                 ),
-                                                child: const Icon(Icons.public, color: _royalBlue, size: 20),
+                                                child: const Icon(Icons.public, color: AppTheme.primary, size: 20),
                                               ),
                                               const SizedBox(width: 12),
                                               const Text(
@@ -596,7 +550,7 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                                                 style: TextStyle(
                                                   fontSize: 17,
                                                   fontWeight: FontWeight.bold,
-                                                  color: Color(0xFF1E293B),
+                                                  color: AppTheme.textPrimary,
                                                 ),
                                               ),
                                             ],
@@ -622,11 +576,11 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                                                   '${item['name']} (${item['code']})',
                                                   style: TextStyle(
                                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                                    color: isSelected ? _royalBlue : const Color(0xFF1E293B),
+                                                    color: isSelected ? AppTheme.primary : AppTheme.textPrimary,
                                                   ),
                                                 ),
                                                 trailing: isSelected
-                                                    ? const Icon(Icons.check_circle, color: _royalBlue)
+                                                    ? const Icon(Icons.check_circle, color: AppTheme.primary)
                                                     : null,
                                                 onTap: () => Navigator.of(sheetCtx).pop(item['code']),
                                               );
@@ -666,7 +620,7 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF1E293B),
+                                      color: AppTheme.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(width: 4),
@@ -698,7 +652,7 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
             _buildSectionCard(
               child: Row(
                 children: [
-                  const Icon(Icons.calendar_today_outlined, color: _royalBlue, size: 20),
+                  const Icon(Icons.calendar_today_outlined, color: AppTheme.primary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -708,7 +662,7 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                           context.l10n('quick_job_deadline_title'),
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: _royalNavy,
+                            color: AppTheme.textPrimary,
                             fontSize: 14,
                           ),
                         ),
@@ -764,34 +718,18 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                         });
                       }
                     },
-                    style: TextButton.styleFrom(foregroundColor: _royalBlue),
+                    style: TextButton.styleFrom(foregroundColor: AppTheme.primary),
                     child: Text(context.l10n('quick_job_deadline_pick_date')),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 28),
-            // ── 등록 버튼 (그라디언트) ──
+            // ── 등록 버튼 ──
             Container(
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [_royalNavy, _royalBlue],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
+                color: AppTheme.primary,
                 borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                    color: _royalBlue.withValues(alpha: 0.45),
-                    blurRadius: 20,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: _royalNavy.withValues(alpha: 0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
               ),
               child: ElevatedButton(
                 onPressed: (_saving || _isLoading) ? null : _submit,
@@ -837,7 +775,7 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
 
   // ── 섹션 카드 래퍼 ──
   Widget _buildSectionCard({required Widget child, Color? accentColor}) {
-    final color = accentColor ?? _royalBlue;
+    final color = accentColor ?? AppTheme.primary;
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -855,26 +793,9 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 6,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [color, color.withValues(alpha: 0.4)],
-              ),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: child,
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: SizedBox(width: double.infinity, child: child),
       ),
     );
   }
@@ -886,17 +807,17 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: _royalBlue.withValues(alpha: 0.1),
+            color: AppTheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, size: 15, color: _royalBlue),
+          child: Icon(icon, size: 15, color: AppTheme.primary),
         ),
         const SizedBox(width: 10),
         Text(
           label,
           style: const TextStyle(
             fontWeight: FontWeight.w700,
-            color: _royalNavy,
+            color: AppTheme.textPrimary,
             fontSize: 15,
           ),
         ),
@@ -918,7 +839,7 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
         hintText: hint,
         hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
         prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, color: _royalBlue.withValues(alpha: 0.6), size: 18)
+            ? Icon(prefixIcon, color: AppTheme.primary.withValues(alpha: 0.6), size: 18)
             : null,
         filled: true,
         fillColor: _bgGray,
@@ -932,7 +853,7 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: _royalBlue, width: 2),
+          borderSide: const BorderSide(color: AppTheme.primary, width: 2),
         ),
         contentPadding: EdgeInsets.symmetric(
           horizontal: prefixIcon != null ? 8 : 16,

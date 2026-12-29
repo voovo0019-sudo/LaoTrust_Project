@@ -5,8 +5,7 @@ import '../../core/firebase_service.dart';
 import '../../core/translation_mapper.dart';
 import '../../data/firestore_schema.dart';
 import '../../services/firebase_service.dart';
-
-const Color _kRoyalBlue = Color(0xFF1E3A8A);
+import '../../core/theme.dart';
 
 class MyQuotesScreen extends StatefulWidget {
   const MyQuotesScreen({super.key});
@@ -125,11 +124,8 @@ class _MyQuotesScreenState extends State<MyQuotesScreen> {
     if (uid == null) {
       return Scaffold(
         appBar: AppBar(
-          backgroundColor: _kRoyalBlue,
-          iconTheme: const IconThemeData(color: Colors.white),
           title: Text(
             _t('my_quotes_title'),
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
         ),
         body: Center(child: Text(_t('inbox_login_required_title'))),
@@ -139,11 +135,8 @@ class _MyQuotesScreenState extends State<MyQuotesScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: _kRoyalBlue,
-        iconTheme: const IconThemeData(color: Colors.white),
         title: Text(
           _t('my_quotes_title'),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: StreamBuilder<QuerySnapshot>(
@@ -206,7 +199,7 @@ class _MyQuotesScreenState extends State<MyQuotesScreen> {
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
-                                color: _kRoyalBlue,
+                                color: AppTheme.primary,
                               ),
                             ),
                           ),
@@ -236,7 +229,7 @@ class _MyQuotesScreenState extends State<MyQuotesScreen> {
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF1E293B),
+                            color: AppTheme.textPrimary,
                           ),
                         ),
                       // 소요시간 (있을 때만)
@@ -267,7 +260,7 @@ class _MyQuotesScreenState extends State<MyQuotesScreen> {
                           width: double.infinity,
                           child: ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: _kRoyalBlue,
+                              backgroundColor: AppTheme.primary,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(28),
@@ -328,8 +321,8 @@ class _MyQuotesScreenState extends State<MyQuotesScreen> {
                             Expanded(
                               child: OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: _kRoyalBlue,
-                                  side: const BorderSide(color: _kRoyalBlue),
+                                  foregroundColor: AppTheme.primary,
+                                  side: const BorderSide(color: AppTheme.primary),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(28),
                                   ),

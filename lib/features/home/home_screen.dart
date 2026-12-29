@@ -833,7 +833,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   trailing: const Icon(
                     Icons.arrow_forward_ios,
                     size: 14,
-                    color: Color(0xFF1E3A8A),
+                    color: AppTheme.primary,
                   ),
                   onTap: () {
                     setState(() {
@@ -1211,16 +1211,16 @@ class _HomeAccountStatusAction extends StatelessWidget {
       icon: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.account_circle_outlined, color: Color(0xFF1E293B)),
+          const Icon(Icons.account_circle_outlined, color: AppTheme.textPrimary),
           const SizedBox(width: 4),
           Text(
             context.l10n('home_phone_login_short'),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: const Color(0xFF1E293B),
+                  color: AppTheme.textPrimary,
                   fontWeight: FontWeight.w600,
                 ) ??
                 const TextStyle(
-                  color: Color(0xFF1E293B),
+                  color: AppTheme.textPrimary,
                   fontWeight: FontWeight.w600,
                   fontSize: 12,
                 ),

@@ -42,7 +42,7 @@ class WizardStep2Interior extends StatelessWidget {
         children: [
           Text(_t('interior_area_label'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           TextField(
             controller: areaController,
@@ -62,7 +62,7 @@ class WizardStep2Interior extends StatelessWidget {
           Text(
             _t('interior_budget_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -115,7 +115,7 @@ class WizardStep2Interior extends StatelessWidget {
       children: [
         Text(_t('interior_housing_type'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -146,7 +146,7 @@ class WizardStep2Interior extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('interior_wallpaper_type'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -179,7 +179,7 @@ class WizardStep2Interior extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('interior_floor_type'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -213,7 +213,7 @@ class WizardStep2Interior extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('interior_painting_area'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -244,7 +244,7 @@ class WizardStep2Interior extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('interior_bathroom_scope'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -277,7 +277,7 @@ class WizardStep2Interior extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('interior_kitchen_scope'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -311,7 +311,7 @@ class WizardStep2Interior extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('interior_remodel_scope'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -331,7 +331,7 @@ class WizardStep2Interior extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('interior_budget_label'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,

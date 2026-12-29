@@ -145,7 +145,7 @@ class WizardStep2Repair extends StatelessWidget {
           style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: kWizardRoyalBlue),
+              color: kWizardTitleColor),
         ),
         const SizedBox(height: 6),
         Text(
@@ -256,7 +256,7 @@ class WizardStep2Repair extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: kWizardRoyalBlue,
+                        color: kWizardTitleColor,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -328,7 +328,7 @@ class WizardStep2Electric extends StatelessWidget {
       children: [
         Text(_t('service_electric'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 12),
         ...types.map((e) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -388,7 +388,7 @@ class WizardStep2Plumbing extends StatelessWidget {
       children: [
         Text(_t('service_plumbing'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 12),
         ...types.map((e) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -448,7 +448,7 @@ class WizardStep2RoofPaint extends StatelessWidget {
       children: [
         Text(_t('wizard_repair_sub_roof_paint'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 12),
         ...types.map((e) => Padding(
               padding: const EdgeInsets.only(bottom: 10),

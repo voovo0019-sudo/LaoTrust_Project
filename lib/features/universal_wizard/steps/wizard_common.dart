@@ -6,8 +6,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/translation_mapper.dart';
+import '../../../core/theme.dart';
 
-const Color kWizardRoyalBlue = Color(0xFF1E3A8A);
+const Color kWizardRoyalBlue = AppTheme.primary;
+
+/// 위저드 소제목 글자색 (강조색은 버튼·선택 상태에만 쓴다)
+const Color kWizardTitleColor = AppTheme.textPrimary;
 
 InputDecoration wizardOutlineFieldDecoration(
   String label, {
@@ -147,11 +151,7 @@ Future<String?> showTimePickerDrum(
           children: [
             Container(
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF1E293B), Color(0xFF1E3A8A)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
+                color: AppTheme.primary,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
@@ -188,7 +188,7 @@ Future<String?> showTimePickerDrum(
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: kWizardRoyalBlue,
+                          color: kWizardTitleColor,
                           letterSpacing: 1.2,
                         ),
                       ),
@@ -202,7 +202,7 @@ Future<String?> showTimePickerDrum(
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: kWizardRoyalBlue,
+                          color: kWizardTitleColor,
                           letterSpacing: 1.2,
                         ),
                       ),
@@ -279,7 +279,7 @@ Future<String?> showTimePickerDrum(
                               style: TextStyle(
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E293B),
+                                color: AppTheme.textPrimary,
                               ),
                             ),
                           ),
@@ -348,19 +348,8 @@ Future<String?> showTimePickerDrum(
                     flex: 2,
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF1E293B), Color(0xFF1E3A8A)],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        ),
+                        color: AppTheme.primary,
                         borderRadius: BorderRadius.circular(28),
-                        boxShadow: [
-                          BoxShadow(
-                            color: kWizardRoyalBlue.withValues(alpha: 0.35),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
                       ),
                       child: ElevatedButton(
                         onPressed: () {

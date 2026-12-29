@@ -84,7 +84,7 @@ class WizardStep2Business extends StatelessWidget {
               fontWeight: FontWeight.bold,
               color: fieldErrors.contains('businessLang')
                   ? Colors.red.shade600
-                  : kWizardRoyalBlue,
+                  : kWizardTitleColor,
             ),
           ),
           if (fieldErrors.contains('businessLang'))
@@ -146,7 +146,7 @@ class WizardStep2Business extends StatelessWidget {
           Text(
             _t('business_doc_type_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor),
           ),
           const SizedBox(height: 10),
           for (final d in _docTypes)
@@ -182,7 +182,7 @@ class WizardStep2Business extends StatelessWidget {
           Text(
             _t('wizard_interpret_field_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor),
           ),
           const SizedBox(height: 10),
           for (final f in _interpretFields)
@@ -218,7 +218,7 @@ class WizardStep2Business extends StatelessWidget {
           Text(
             _t('wizard_visa_type_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor),
           ),
           const SizedBox(height: 10),
           for (final v in _visaTypes)

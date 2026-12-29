@@ -69,7 +69,7 @@ class WizardStep2Vehicle extends StatelessWidget {
       children: [
         Text(_t('vehicle_rental_duration_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -106,7 +106,7 @@ class WizardStep2Vehicle extends StatelessWidget {
           const SizedBox(height: 16),
           Text(_t('wizard_vehicle_symptom_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -142,7 +142,7 @@ class WizardStep2Vehicle extends StatelessWidget {
           const SizedBox(height: 16),
           Text(_t('wizard_vehicle_symptom_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -174,7 +174,7 @@ class WizardStep2Vehicle extends StatelessWidget {
         children: [
           Text(_t('vehicle_car_type_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -215,7 +215,7 @@ class WizardStep2Vehicle extends StatelessWidget {
         children: [
           Text(_t('vehicle_moto_type_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -254,7 +254,7 @@ class WizardStep2Vehicle extends StatelessWidget {
             _t('wizard_vehicle_symptom_title'),
             style: const TextStyle(
                 fontWeight: FontWeight.bold,
-                color: kWizardRoyalBlue),
+                color: kWizardTitleColor),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -293,7 +293,7 @@ class WizardStep2Vehicle extends StatelessWidget {
             _t('vehicle_carwash_type_title'),
             style: const TextStyle(
                 fontWeight: FontWeight.bold,
-                color: kWizardRoyalBlue),
+                color: kWizardTitleColor),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -335,7 +335,7 @@ class WizardStep2Vehicle extends StatelessWidget {
             _t('vehicle_tuktuk_type_title'),
             style: const TextStyle(
                 fontWeight: FontWeight.bold,
-                color: kWizardRoyalBlue),
+                color: kWizardTitleColor),
           ),
           const SizedBox(height: 8),
           Wrap(

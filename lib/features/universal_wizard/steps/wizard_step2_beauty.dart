@@ -57,7 +57,7 @@ class WizardStep2Beauty extends StatelessWidget {
       children: [
         Text(_t('beauty_duration_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -80,7 +80,7 @@ class WizardStep2Beauty extends StatelessWidget {
         children: [
           Text(_t('beauty_visit_type_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
@@ -111,7 +111,7 @@ class WizardStep2Beauty extends StatelessWidget {
           Text(
             _t('beauty_body_part_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -163,7 +163,7 @@ class WizardStep2Beauty extends StatelessWidget {
         children: [
           Text(_t('beauty_aroma_type_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -209,7 +209,7 @@ class WizardStep2Beauty extends StatelessWidget {
         children: [
           Text(_t('beauty_nail_type_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -254,7 +254,7 @@ class WizardStep2Beauty extends StatelessWidget {
         children: [
           Text(_t('beauty_hair_type_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -299,7 +299,7 @@ class WizardStep2Beauty extends StatelessWidget {
         children: [
           Text(_t('beauty_makeup_type_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -338,7 +338,7 @@ class WizardStep2Beauty extends StatelessWidget {
           Text(
             _t('beauty_waxing_area_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -384,7 +384,7 @@ class WizardStep2Beauty extends StatelessWidget {
           Text(
             _t('beauty_skin_type_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor),
           ),
           const SizedBox(height: 8),
           Wrap(

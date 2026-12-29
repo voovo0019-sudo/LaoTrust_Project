@@ -6,8 +6,8 @@ import '../../core/providers/tab_provider.dart';
 import '../../core/firebase_service.dart';
 import '../../core/translation_mapper.dart';
 import '../../data/firestore_schema.dart';
+import '../../core/theme.dart';
 
-const Color _kRoyalBlue = Color(0xFF1E3A8A);
 const double _kRadius = 28.0;
 
 /// 9개 서비스 카테고리 ID. universal_wizard_config.dart의 카테고리 ID와 일치시킬 것.
@@ -193,14 +193,8 @@ class _ExpertRegistrationScreenState
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: _kRoyalBlue,
-        iconTheme: const IconThemeData(color: Colors.white),
         title: Text(
           _t(context, 'expert_reg_title'),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
         ),
       ),
       body: _loading
@@ -216,7 +210,7 @@ class _ExpertRegistrationScreenState
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -250,13 +244,13 @@ class _ExpertRegistrationScreenState
                               ),
                               decoration: BoxDecoration(
                                 color: selected
-                                    ? _kRoyalBlue.withValues(alpha: 0.08)
+                                    ? AppTheme.primary.withValues(alpha: 0.08)
                                     : Colors.white,
                                 borderRadius:
                                     BorderRadius.circular(_kRadius),
                                 border: Border.all(
                                   color: selected
-                                      ? _kRoyalBlue
+                                      ? AppTheme.primary
                                       : Colors.grey.shade300,
                                   width: selected ? 2 : 1,
                                 ),
@@ -268,7 +262,7 @@ class _ExpertRegistrationScreenState
                                         ? Icons.check_circle
                                         : Icons.circle_outlined,
                                     color: selected
-                                        ? _kRoyalBlue
+                                        ? AppTheme.primary
                                         : Colors.grey.shade400,
                                   ),
                                   const SizedBox(width: 14),
@@ -282,8 +276,8 @@ class _ExpertRegistrationScreenState
                                             ? FontWeight.bold
                                             : FontWeight.normal,
                                         color: selected
-                                            ? _kRoyalBlue
-                                            : const Color(0xFF1E293B),
+                                            ? AppTheme.primary
+                                            : AppTheme.textPrimary,
                                       ),
                                     ),
                                   ),
@@ -304,7 +298,7 @@ class _ExpertRegistrationScreenState
                       height: 54,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _kRoyalBlue,
+                          backgroundColor: AppTheme.primary,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius:

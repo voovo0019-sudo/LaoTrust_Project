@@ -28,8 +28,6 @@ class MyJobApplicantsScreen extends ConsumerWidget {
     if (currentUser == null) {
       return Scaffold(
         appBar: AppBar(
-          backgroundColor: const Color(0xFF1E3A8A),
-          foregroundColor: Colors.white,
           title: Text((jobId != null && jobId!.isNotEmpty)
               ? (jobTitle ?? context.l10n('my_job_posts'))
               : context.l10n('my_job_posts')),
@@ -51,8 +49,6 @@ class MyJobApplicantsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
         title: Text((jobId != null && jobId!.isNotEmpty)
             ? (jobTitle ?? context.l10n('my_job_posts'))
             : context.l10n('my_job_posts')),
@@ -63,7 +59,7 @@ class MyJobApplicantsScreen extends ConsumerWidget {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF1E3A8A)),
+              child: CircularProgressIndicator(color: AppTheme.primary),
             );
           }
           if (snapshot.hasError) {
@@ -140,16 +136,16 @@ class MyJobApplicantsScreen extends ConsumerWidget {
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   leading: CircleAvatar(
                     backgroundColor:
-                        const Color(0xFF1E3A8A).withValues(alpha: 0.08),
+                        AppTheme.primary.withValues(alpha: 0.08),
                     child: const Icon(Icons.work_outline,
-                        color: Color(0xFF1E3A8A), size: 22),
+                        color: AppTheme.primary, size: 22),
                   ),
                   title: Text(
                     jobTitleText.isNotEmpty ? jobTitleText : '-',
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 15,
-                      color: Color(0xFF1E293B),
+                      color: AppTheme.textPrimary,
                     ),
                   ),
                   subtitle: deadlineStr.isNotEmpty
@@ -165,14 +161,14 @@ class MyJobApplicantsScreen extends ConsumerWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E3A8A).withValues(alpha: 0.08),
+                      color: AppTheme.primary.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       context.l10n('job_status_open'),
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF1E3A8A),
+                        color: AppTheme.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -288,10 +284,10 @@ class _ApplicantCardState extends State<_ApplicantCard> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E3A8A).withValues(alpha: 0.08),
+                  color: AppTheme.primary.withValues(alpha: 0.08),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.person_outline, color: Color(0xFF1E3A8A), size: 24),
+                child: const Icon(Icons.person_outline, color: AppTheme.primary, size: 24),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -304,7 +300,7 @@ class _ApplicantCardState extends State<_ApplicantCard> {
                         fontFamilyFallback: AppTheme.notoSansLaoFallback,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1E293B),
+                        color: AppTheme.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -339,7 +335,7 @@ class _ApplicantCardState extends State<_ApplicantCard> {
                   child: ElevatedButton(
                     onPressed: _updating ? null : () => _updateStatus(kAppStatusAccepted),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E3A8A),
+                      backgroundColor: AppTheme.primary,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     ),

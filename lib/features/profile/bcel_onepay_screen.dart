@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import '../../core/app_localizations.dart';
 import '../../core/verified_badge_service.dart';
+import '../../core/theme.dart';
 
 const String bcelOnepayRouteName = '/bcel-onepay';
 const double kVerificationFeeUsd = 4.5;
@@ -20,7 +21,6 @@ class BcelOnepayScreen extends StatefulWidget {
 class _BcelOnepayScreenState extends State<BcelOnepayScreen> {
   bool _isProcessing = false;
   bool _paymentSuccess = false;
-  static const Color _appBarBlue = Color(0xFF1E3A8A);
 
   Future<void> _simulatePaymentComplete() async {
     if (_isProcessing || _paymentSuccess) return;
@@ -41,10 +41,6 @@ class _BcelOnepayScreenState extends State<BcelOnepayScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: _appBarBlue,
-        foregroundColor: Colors.white,
-        surfaceTintColor: _appBarBlue,
-        elevation: 0,
         centerTitle: true,
         title: Text(context.l10n('bcel_onepay_title')),
       ),
@@ -89,7 +85,7 @@ class _BcelOnepayScreenState extends State<BcelOnepayScreen> {
                   '\$${kVerificationFeeUsd.toStringAsFixed(1)} USD',
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: _appBarBlue,
+                    color: AppTheme.primary,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -128,7 +124,7 @@ class _BcelOnepayScreenState extends State<BcelOnepayScreen> {
                 : const Icon(Icons.check_circle_outline),
             label: Text(_isProcessing ? context.l10n('payment_processing') : context.l10n('payment_complete_simulation')),
             style: FilledButton.styleFrom(
-              backgroundColor: _appBarBlue,
+              backgroundColor: AppTheme.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),

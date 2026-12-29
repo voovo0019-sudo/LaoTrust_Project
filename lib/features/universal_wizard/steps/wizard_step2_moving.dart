@@ -62,7 +62,7 @@ class WizardStep2Moving extends StatelessWidget {
       children: [
         Text(_t(labelKey),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 8),
         Row(children: [
           for (final f in [
@@ -91,7 +91,7 @@ class WizardStep2Moving extends StatelessWidget {
         children: [
           Text(_t('moving_elevator'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
@@ -124,7 +124,7 @@ class WizardStep2Moving extends StatelessWidget {
           children: [
             Text(_t('moving_vehicle_type'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -154,7 +154,7 @@ class WizardStep2Moving extends StatelessWidget {
               _t('moving_cargo_title'),
               style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: kWizardRoyalBlue),
+                  color: kWizardTitleColor),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -196,7 +196,7 @@ class WizardStep2Moving extends StatelessWidget {
           children: [
             Text(_t('moving_house_type'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -220,7 +220,7 @@ class WizardStep2Moving extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('moving_room_count'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Row(children: [
               for (final n in ['1', '2', '3', '4+'])
@@ -249,7 +249,7 @@ class WizardStep2Moving extends StatelessWidget {
               _t('moving_cargo_title'),
               style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: kWizardRoyalBlue),
+                  color: kWizardTitleColor),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -292,7 +292,7 @@ class WizardStep2Moving extends StatelessWidget {
           children: [
             Text(_t('moving_cargo_type'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -322,7 +322,7 @@ class WizardStep2Moving extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('moving_distance'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -362,7 +362,7 @@ class WizardStep2Moving extends StatelessWidget {
               _t('moving_tuktuk_cargo_title'),
               style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: kWizardRoyalBlue),
+                  color: kWizardTitleColor),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -386,7 +386,7 @@ class WizardStep2Moving extends StatelessWidget {
               _t('moving_distance'),
               style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: kWizardRoyalBlue),
+                  color: kWizardTitleColor),
             ),
             const SizedBox(height: 8),
             Wrap(

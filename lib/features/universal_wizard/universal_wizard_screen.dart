@@ -34,6 +34,7 @@ import 'steps/wizard_common.dart';
 import 'steps/wizard_step3.dart';
 import 'steps/wizard_step4.dart';
 import '../../services/auth_service.dart';
+import '../../core/theme.dart';
 
 const _kBusinessDocChipIds = {
   'passport',
@@ -62,7 +63,6 @@ class UniversalWizardScreen extends StatefulWidget {
   State<UniversalWizardScreen> createState() => _UniversalWizardScreenState();
 }
 
-const Color _kRoyalBlue = Color(0xFF1E3A8A);
 
 class _UniversalWizardScreenState extends State<UniversalWizardScreen> {
   static const int totalSteps = 4;
@@ -240,8 +240,8 @@ class _UniversalWizardScreenState extends State<UniversalWizardScreen> {
               context.push('/login');
             },
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF1E3A8A),
-              side: const BorderSide(color: Color(0xFF1E3A8A), width: 1.2),
+              foregroundColor: AppTheme.primary,
+              side: const BorderSide(color: AppTheme.primary, width: 1.2),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28),
               ),
@@ -1839,7 +1839,7 @@ class _UniversalWizardScreenState extends State<UniversalWizardScreen> {
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              color: _kRoyalBlue,
+              color: AppTheme.primary,
             ),
           ),
           const SizedBox(width: 12),
@@ -1848,8 +1848,8 @@ class _UniversalWizardScreenState extends State<UniversalWizardScreen> {
               borderRadius: BorderRadius.circular(28),
               child: LinearProgressIndicator(
                 value: (_currentStep + 1) / totalSteps,
-                backgroundColor: _kRoyalBlue.withValues(alpha: 0.2),
-                valueColor: const AlwaysStoppedAnimation<Color>(_kRoyalBlue),
+                backgroundColor: AppTheme.primary.withValues(alpha: 0.2),
+                valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
                 minHeight: 6,
               ),
             ),
@@ -1865,9 +1865,6 @@ class _UniversalWizardScreenState extends State<UniversalWizardScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: _kRoyalBlue,
-        foregroundColor: Colors.white,
-        elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: _goBack,
@@ -1937,7 +1934,7 @@ class _UniversalWizardScreenState extends State<UniversalWizardScreen> {
         children: [
           Text(
             context.l10n('wizard_step2_title'),
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _kRoyalBlue),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
           ),
           const SizedBox(height: 8),
           Text(
@@ -2475,11 +2472,11 @@ List<Widget> _buildStep2RepairV5() {
                     }
                   },
             style: OutlinedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: _kRoyalBlue,
+              backgroundColor: AppTheme.primary,
+              foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey.shade300,
               disabledForegroundColor: Colors.grey.shade600,
-              side: const BorderSide(color: _kRoyalBlue, width: 1.2),
+              side: BorderSide.none,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
             ),
             child: Text(isLast ? context.l10n('apply_final') : context.l10n('next_step')),

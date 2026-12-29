@@ -242,8 +242,6 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
         title: Text(
           widget.jobTitle.isNotEmpty
               ? widget.jobTitle
@@ -264,7 +262,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(
                     child: CircularProgressIndicator(
-                        color: Color(0xFF1E3A8A)),
+                        color: AppTheme.primary),
                   );
                 }
                 final messages = snapshot.data ?? [];
@@ -367,7 +365,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                       color: const Color(0xFFEEF2FF),
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: const Color(0xFF1E3A8A),
+                        color: AppTheme.primary,
                         width: 1.5,
                       ),
                     ),
@@ -376,12 +374,12 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                             padding: EdgeInsets.all(10),
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Color(0xFF1E3A8A),
+                              color: AppTheme.primary,
                             ),
                           )
                         : const Icon(
                             Icons.image_outlined,
-                            color: Color(0xFF1E3A8A),
+                            color: AppTheme.primary,
                             size: 24,
                           ),
                   ),
@@ -415,7 +413,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E3A8A),
+                      color: AppTheme.primary,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: _sending
@@ -487,9 +485,9 @@ class _MessageBubble extends StatelessWidget {
                 CircleAvatar(
                   radius: 16,
                   backgroundColor:
-                      const Color(0xFF1E3A8A).withValues(alpha: 0.1),
+                      AppTheme.primary.withValues(alpha: 0.1),
                   child: const Icon(Icons.person,
-                      color: Color(0xFF1E3A8A), size: 18),
+                      color: AppTheme.primary, size: 18),
                 ),
                 if (senderName.isNotEmpty)
                   Padding(
@@ -534,7 +532,7 @@ class _MessageBubble extends StatelessWidget {
                       horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: isMe
-                        ? const Color(0xFF1E3A8A)
+                        ? AppTheme.primary
                         : Colors.white,
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(20),
@@ -563,7 +561,7 @@ class _MessageBubble extends StatelessWidget {
                         style: TextStyle(
                           color: isMe
                               ? Colors.white
-                              : const Color(0xFF1E293B),
+                              : AppTheme.textPrimary,
                           fontSize: 14,
                         ),
                       ),
@@ -607,7 +605,7 @@ class _MessageBubble extends StatelessWidget {
                                       strokeWidth: 1.5,
                                       color: isMe
                                           ? Colors.white
-                                          : const Color(0xFF1E3A8A),
+                                          : AppTheme.primary,
                                     ),
                                   )
                                 else
@@ -617,7 +615,7 @@ class _MessageBubble extends StatelessWidget {
                                     color: isMe
                                         ? Colors.white
                                             .withValues(alpha: 0.8)
-                                        : const Color(0xFF1E3A8A),
+                                        : AppTheme.primary,
                                   ),
                                 const SizedBox(width: 4),
                                 Text(
@@ -631,7 +629,7 @@ class _MessageBubble extends StatelessWidget {
                                     color: isMe
                                         ? Colors.white
                                             .withValues(alpha: 0.8)
-                                        : const Color(0xFF1E3A8A),
+                                        : AppTheme.primary,
                                   ),
                                 ),
                               ],
@@ -652,7 +650,7 @@ class _MessageBubble extends StatelessWidget {
                         fontSize: 10,
                         color: isRead
                             ? Colors.grey.shade400
-                            : const Color(0xFF1E3A8A),
+                            : AppTheme.primary,
                         fontWeight: isRead
                             ? FontWeight.normal
                             : FontWeight.bold,

@@ -326,6 +326,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
     if (ok != true || !context.mounted) return;
     try {
       await widget.firebaseService.deleteQuickJobDocument(documentId);
+      _localJobs.removeWhere((e) => e['documentId'] == documentId);
       if (context.mounted) {
         _invalidateQuickJobsRemoteCache();
         setState(() {});
@@ -719,6 +720,10 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
               stream: _jobsStream,
               builder: (context, snapshot) {
             final remote = snapshot.data ?? const <Map<String, dynamic>>[];
+
+            // 서버 목록에 올라온 공고는 임시 카드를 치워 같은 공고가 두 번 보이지 않게 한다.
+            final remoteIds = remote.map((e) => e['documentId']).toSet();
+            _localJobs.removeWhere((e) => remoteIds.contains(e['documentId']));
 
             final realJobs = <Map<String, dynamic>>[
               ..._localJobs.map((e) => {...e, 'isSample': false}),

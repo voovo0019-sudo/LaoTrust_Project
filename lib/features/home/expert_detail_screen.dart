@@ -7,9 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/app_localizations.dart';
 import '../../core/translation_mapper.dart';
+import '../../core/theme.dart';
 
-const Color _kRoyalBlue = Color(0xFF1E3A8A);
-const Color _kRoyalNavy = Color(0xFF1E293B);
 const Color _kMekongGold = Color(0xFFF5B731);
 
 class ExpertDetailScreen extends StatelessWidget {
@@ -51,15 +50,9 @@ class ExpertDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: _kRoyalBlue,
         title: Text(
           name,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -85,10 +78,10 @@ class ExpertDetailScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 40,
-                    backgroundColor: _kRoyalBlue.withValues(alpha: 0.12),
+                    backgroundColor: AppTheme.primary.withValues(alpha: 0.12),
                     child: const Icon(
                       Icons.person,
-                      color: _kRoyalBlue,
+                      color: AppTheme.primary,
                       size: 40,
                     ),
                   ),
@@ -98,7 +91,7 @@ class ExpertDetailScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: _kRoyalNavy,
+                      color: AppTheme.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -120,20 +113,20 @@ class ExpertDetailScreen extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: _kRoyalBlue.withValues(alpha: 0.1),
+                            color: AppTheme.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: _kRoyalBlue),
+                            border: Border.all(color: AppTheme.primary),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(Icons.verified,
-                                  color: _kRoyalBlue, size: 14),
+                                  color: AppTheme.primary, size: 14),
                               const SizedBox(width: 4),
                               Text(
                                 _t(context, 'expert_verified_badge'),
                                 style: const TextStyle(
-                                  color: _kRoyalBlue,
+                                  color: AppTheme.primary,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -215,7 +208,7 @@ class ExpertDetailScreen extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: _kRoyalNavy,
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                       Text(
@@ -237,7 +230,7 @@ class ExpertDetailScreen extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: _kRoyalNavy,
+                color: AppTheme.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
@@ -253,7 +246,7 @@ class ExpertDetailScreen extends StatelessWidget {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(
                     child: CircularProgressIndicator(
-                      color: _kRoyalBlue,
+                      color: AppTheme.primary,
                       strokeWidth: 2,
                     ),
                   );
@@ -313,7 +306,7 @@ class ExpertDetailScreen extends StatelessWidget {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
-                                  color: _kRoyalNavy,
+                                  color: AppTheme.textPrimary,
                                 ),
                               ),
                               const Spacer(),
@@ -360,7 +353,7 @@ class ExpertDetailScreen extends StatelessWidget {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _kRoyalBlue,
+                  backgroundColor: AppTheme.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(28),

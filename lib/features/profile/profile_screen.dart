@@ -16,6 +16,7 @@ import '../../data/firestore_schema.dart';
 import '../../services/auth_service.dart';
 import '../../services/firebase_service.dart';
 import '../../services/google_auth_service.dart';
+import '../../core/theme.dart';
 
 const String profileRouteName = '/profile';
 
@@ -168,8 +169,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => ref.read(currentTabProvider.notifier).goHome(),
@@ -191,7 +190,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _buildProfileHeader(theme, colorScheme),
           const SizedBox(height: 20),
           Container(
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -212,7 +211,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
-                    color: Color(0xFF1E3A8A),
+                    color: AppTheme.primary,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -228,7 +227,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       borderSide: BorderSide.none,
                     ),
                     prefixIcon: const Icon(Icons.person_outline,
-                        color: Color(0xFF1E3A8A)),
+                        color: AppTheme.primary),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -267,13 +266,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                         Container(
                                           padding: const EdgeInsets.all(8),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFF1E3A8A)
+                                            color: AppTheme.primary
                                                 .withValues(alpha: 0.1),
                                             borderRadius:
                                                 BorderRadius.circular(12),
                                           ),
                                           child: const Icon(Icons.public,
-                                              color: Color(0xFF1E3A8A),
+                                              color: AppTheme.primary,
                                               size: 20),
                                         ),
                                         const SizedBox(width: 12),
@@ -282,7 +281,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                           style: const TextStyle(
                                             fontSize: 17,
                                             fontWeight: FontWeight.bold,
-                                            color: Color(0xFF1E293B),
+                                            color: AppTheme.textPrimary,
                                           ),
                                         ),
                                       ],
@@ -315,13 +314,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                                   ? FontWeight.bold
                                                   : FontWeight.normal,
                                               color: isSelected
-                                                  ? const Color(0xFF1E3A8A)
-                                                  : const Color(0xFF1E293B),
+                                                  ? AppTheme.primary
+                                                  : AppTheme.textPrimary,
                                             ),
                                           ),
                                           trailing: isSelected
                                               ? const Icon(Icons.check_circle,
-                                                  color: Color(0xFF1E3A8A))
+                                                  color: AppTheme.primary)
                                               : null,
                                           onTap: () => Navigator.of(sheetCtx)
                                               .pop(item['code']),
@@ -368,7 +367,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF1E3A8A),
+                                color: AppTheme.primary,
                               ),
                             ),
                             const SizedBox(width: 4),
@@ -410,7 +409,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: ElevatedButton(
                     onPressed: _savingProfile ? null : _saveProfile,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E3A8A),
+                      backgroundColor: AppTheme.primary,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -455,7 +454,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             context,
             icon: Icons.request_quote_outlined,
             title: context.l10n('my_quotes_title'),
-            subtitle: context.l10n('quote_btn_send'),
+            subtitle: context.l10n('my_quotes_sub'),
             badgeCount: widget.unseenQuoteCount,
             onTap: () async {
               await finalizeAppAuthState();
@@ -523,7 +522,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             context,
             icon: Icons.inbox_rounded,
             title: context.l10n('expert_inbox_title'),
-            subtitle: context.l10n('expert_inbox_empty'),
+            subtitle: context.l10n('expert_inbox_sub'),
             onTap: () async {
               await finalizeAppAuthState();
               if (!context.mounted) return;
@@ -583,33 +582,39 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               context.push('/partner_support');
             },
           ),
-          _buildMenuTile(
-            context,
-            icon: Icons.g_mobiledata,
-            title: context.l10n('google_login_title'),
-            subtitle: context.l10n('google_login_subtitle'),
-            onTap: () async {
-              await finalizeAppAuthState();
-              if (!context.mounted) return;
-              if (isGoogleSignedIn) {
-                _showInfoDialog(context, messageKey: 'google_already_logged_in');
-                return;
-              }
-              try {
-                final result = await signInWithGoogle();
-                if (result == null) return;
-                if (!context.mounted) return;
-                schedulePostLoginNavigationAfterAuth(
-                  sheetContext: context,
-                  closeSheet: () {},
-                  popToAppRoot: widget.popToHomeOnAuthSuccess,
-                );
-              } catch (_) {
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(context.l10n('google_login_error'))),
-                );
-              }
+          StreamBuilder(
+            stream: auth.authStateChanges(),
+            builder: (_, authSnapshot) {
+              if (isGoogleSignedIn) return const SizedBox.shrink();
+              return _buildMenuTile(
+                context,
+                icon: Icons.g_mobiledata,
+                title: context.l10n('google_login_title'),
+                subtitle: context.l10n('google_login_subtitle'),
+                onTap: () async {
+                  await finalizeAppAuthState();
+                  if (!context.mounted) return;
+                  if (isGoogleSignedIn) {
+                    _showInfoDialog(context, messageKey: 'google_already_logged_in');
+                    return;
+                  }
+                  try {
+                    final result = await signInWithGoogle();
+                    if (result == null) return;
+                    if (!context.mounted) return;
+                    schedulePostLoginNavigationAfterAuth(
+                      sheetContext: context,
+                      closeSheet: () {},
+                      popToAppRoot: widget.popToHomeOnAuthSuccess,
+                    );
+                  } catch (_) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(context.l10n('google_login_error'))),
+                    );
+                  }
+                },
+              );
             },
           ),
           _buildMenuTile(
@@ -636,7 +641,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return StreamBuilder(
       stream: auth.authStateChanges(),
       builder: (context, snapshot) {
-        final user = snapshot.data;
+        final user = snapshot.data ?? auth.currentUser;
         final isGoogle = isGoogleSignedIn;
         final displayName = isGoogle
             ? (user?.displayName ?? user?.email ?? context.l10n('profile_user_name'))
@@ -769,6 +774,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ],
     );
     final tile = ListTile(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
+      ),
       leading: Icon(icon, color: colorScheme.primary),
       title: Text(title),
       subtitle: Text(subtitle),

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/providers.dart';
 import '../../core/app_localizations.dart';
 import '../../core/location_service.dart';
+import '../../core/theme.dart';
 
 class JobsScreen extends ConsumerStatefulWidget {
   const JobsScreen({super.key});
@@ -18,7 +19,6 @@ class JobsScreen extends ConsumerStatefulWidget {
 }
 
 class _JobsScreenState extends ConsumerState<JobsScreen> {
-  static const Color _appBarBlue = Color(0xFF1E3A8A);
   String? _selectedRegionKey;
   String? _selectedTypeKey;
 
@@ -105,8 +105,6 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: _appBarBlue,
-        foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => ref.read(currentTabProvider.notifier).goHome(),
@@ -298,14 +296,14 @@ class _JobCard extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 4),
-              Text(context.l10n(salaryKey), style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFF1E3A8A))),
+              Text(context.l10n(salaryKey), style: theme.textTheme.bodySmall?.copyWith(color: AppTheme.primary)),
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,
                 child: FilledButton(
                   onPressed: onApply,
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E3A8A),
+                    backgroundColor: AppTheme.primary,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
                   ),
                   child: Text(context.l10n('job_apply')),

@@ -69,7 +69,7 @@ class WizardStep2Events extends StatelessWidget {
         children: [
           Text(_t('events_photo_style_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -86,7 +86,7 @@ class WizardStep2Events extends StatelessWidget {
           const SizedBox(height: 16),
           Text(_t('events_deliverable_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -124,7 +124,7 @@ class WizardStep2Events extends StatelessWidget {
         children: [
           Text(_t('events_scale_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -161,7 +161,7 @@ class WizardStep2Events extends StatelessWidget {
             _t('events_baci_type_title'),
             style: const TextStyle(
                 fontWeight: FontWeight.bold,
-                color: kWizardRoyalBlue),
+                color: kWizardTitleColor),
           ),
           const SizedBox(height: 8),
           Wrap(

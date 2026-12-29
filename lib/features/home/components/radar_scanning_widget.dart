@@ -5,10 +5,9 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../core/app_localizations.dart';
+import '../../../core/theme.dart';
 
-const Color _royalBlue = Color(0xFF3B5BDB);
 const Color _mekongGold = Color(0xFFF5B731);
-const Color _royalNavy = Color(0xFF1E293B);
 
 class RadarScanningWidget extends StatefulWidget {
   const RadarScanningWidget({
@@ -152,7 +151,7 @@ class _RadarScanningWidgetState extends State<RadarScanningWidget>
                     pin2Progress: _pin2Controller.value,
                     pin3Progress: _pin3Controller.value,
                     pins: _pins,
-                    royalBlue: _royalBlue,
+                    royalBlue: AppTheme.primary,
                     mekongGold: _mekongGold,
                     isComplete: widget.isComplete,
                     completeProgress: _completeController.value,
@@ -198,19 +197,19 @@ class _RadarScanningWidgetState extends State<RadarScanningWidget>
                 ),
               ],
               border: Border.all(
-                color: _royalBlue.withValues(alpha: 0.25),
+                color: AppTheme.primary.withValues(alpha: 0.25),
                 width: 1.5,
               ),
             ),
             child: widget.isComplete
                 ? const Icon(
                     Icons.check_circle_rounded,
-                    color: _royalBlue,
+                    color: AppTheme.primary,
                     size: 36,
                   )
                 : const Icon(
                     Icons.location_searching_rounded,
-                    color: _royalBlue,
+                    color: AppTheme.primary,
                     size: 32,
                   ),
           ),
@@ -249,7 +248,7 @@ class _RadarScanningWidgetState extends State<RadarScanningWidget>
               color: Colors.white,
               shape: BoxShape.circle,
               border: Border.all(
-                color: _royalBlue.withValues(alpha: 0.8),
+                color: AppTheme.primary.withValues(alpha: 0.8),
                 width: 1.5,
               ),
               boxShadow: [
@@ -262,7 +261,7 @@ class _RadarScanningWidgetState extends State<RadarScanningWidget>
             ),
             child: const Icon(
               Icons.person_pin_circle_rounded,
-              color: _royalBlue,
+              color: AppTheme.primary,
               size: 20,
             ),
           ),
@@ -294,7 +293,7 @@ class _RadarScanningWidgetState extends State<RadarScanningWidget>
               Text(
                 label,
                 style: const TextStyle(
-                  color: _royalNavy,
+                  color: AppTheme.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.5,
@@ -305,7 +304,7 @@ class _RadarScanningWidgetState extends State<RadarScanningWidget>
               Text(
                 context.l10n('radar_searching'),
                 style: TextStyle(
-                  color: _royalBlue.withValues(alpha: 0.7),
+                  color: AppTheme.primary.withValues(alpha: 0.7),
                   fontSize: 13,
                 ),
                 textAlign: TextAlign.center,
@@ -329,7 +328,7 @@ class _RadarScanningWidgetState extends State<RadarScanningWidget>
               Text(
                 context.l10n('radar_complete_delivered'),
                 style: const TextStyle(
-                  color: _royalBlue,
+                  color: AppTheme.primary,
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.3,
@@ -340,7 +339,7 @@ class _RadarScanningWidgetState extends State<RadarScanningWidget>
               Text(
                 context.l10n('radar_expert_contact_soon'),
                 style: TextStyle(
-                  color: _royalNavy.withValues(alpha: 0.6),
+                  color: AppTheme.textPrimary.withValues(alpha: 0.6),
                   fontSize: 13,
                 ),
                 textAlign: TextAlign.center,

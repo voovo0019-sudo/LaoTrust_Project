@@ -35,7 +35,7 @@ class WizardStep1 extends StatelessWidget {
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: kWizardRoyalBlue,
+              color: kWizardTitleColor,
             ),
           ),
           const SizedBox(height: 8),
@@ -99,7 +99,9 @@ class WizardStep1 extends StatelessWidget {
                               fontWeight: selected
                                   ? FontWeight.bold
                                   : FontWeight.normal,
-                              color: kWizardRoyalBlue,
+                              color: selected
+                                  ? kWizardRoyalBlue
+                                  : kWizardTitleColor,
                             ),
                           ),
                         ),

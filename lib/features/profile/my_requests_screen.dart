@@ -11,6 +11,7 @@ import '../../core/app_localizations.dart';
 import '../../core/firebase_service.dart';
 import '../../core/translation_mapper.dart';
 import 'my_request_detail_screen.dart';
+import '../../core/theme.dart';
 
 class MyRequestsScreen extends StatefulWidget {
   const MyRequestsScreen({super.key});
@@ -119,8 +120,6 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/main'),
@@ -133,7 +132,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
-                      color: Colors.white,
+                      color: AppTheme.primary,
                       strokeWidth: 2,
                     ),
                   )
@@ -237,7 +236,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                   statusName = statusText('status_cancelled');
                   break;
                 case 'completed':
-                  statusColor = const Color(0xFF3F51B5);
+                  statusColor = AppTheme.primary;
                   statusName = statusText('status_completed');
                   break;
                 default:
@@ -264,7 +263,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF3F51B5).withValues(alpha: 0.08),
+                        color: AppTheme.primary.withValues(alpha: 0.08),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -280,12 +279,12 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF3F51B5).withValues(alpha: 0.1),
+                            color: AppTheme.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
                             Icons.assignment_turned_in_outlined,
-                            color: Color(0xFF3F51B5),
+                            color: AppTheme.primary,
                             size: 24,
                           ),
                         ),

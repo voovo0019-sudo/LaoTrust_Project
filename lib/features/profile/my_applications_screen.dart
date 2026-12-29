@@ -46,8 +46,6 @@ class _MyApplicationsScreenState extends ConsumerState<MyApplicationsScreen> {
     if (currentUser == null) {
       return Scaffold(
         appBar: AppBar(
-          backgroundColor: const Color(0xFF1E3A8A),
-          foregroundColor: Colors.white,
           title: Text(context.l10n('my_applications')),
           centerTitle: true,
         ),
@@ -65,8 +63,6 @@ class _MyApplicationsScreenState extends ConsumerState<MyApplicationsScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
         title: Text(context.l10n('my_applications')),
         centerTitle: true,
       ),
@@ -75,7 +71,7 @@ class _MyApplicationsScreenState extends ConsumerState<MyApplicationsScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF1E3A8A)),
+              child: CircularProgressIndicator(color: AppTheme.primary),
             );
           }
           if (snapshot.hasError) {
@@ -171,10 +167,10 @@ class _MyApplicationCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E3A8A).withValues(alpha: 0.08),
+              color: AppTheme.primary.withValues(alpha: 0.08),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.send_outlined, color: Color(0xFF1E3A8A), size: 22),
+            child: const Icon(Icons.send_outlined, color: AppTheme.primary, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -187,7 +183,7 @@ class _MyApplicationCard extends StatelessWidget {
                     fontFamilyFallback: AppTheme.notoSansLaoFallback,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1E293B),
+                    color: AppTheme.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),

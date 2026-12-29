@@ -8,6 +8,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../core/translation_mapper.dart';
 import 'package:lao_trust/firebase_options.dart';
+import '../../core/theme.dart';
 
 class MyRequestDetailScreen extends StatefulWidget {
   const MyRequestDetailScreen({
@@ -213,7 +214,7 @@ class _MyRequestDetailScreenState extends State<MyRequestDetailScreen> {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E3A8A),
+                  color: AppTheme.primary,
                 ),
               ),
             ),
@@ -233,7 +234,7 @@ class _MyRequestDetailScreenState extends State<MyRequestDetailScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1E3A8A),
+              backgroundColor: AppTheme.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -395,10 +396,7 @@ class _MyRequestDetailScreenState extends State<MyRequestDetailScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF3F51B5),
-        foregroundColor: Colors.white,
         title: Text(_t('my_request_detail_title')),
-        elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(true),
@@ -412,11 +410,7 @@ class _MyRequestDetailScreenState extends State<MyRequestDetailScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF3F51B5), Color(0xFF5C6BC0)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: AppTheme.primary,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -502,14 +496,14 @@ class _MyRequestDetailScreenState extends State<MyRequestDetailScreen> {
                             Row(
                               children: [
                                 const Icon(Icons.photo_library_outlined,
-                                    size: 18, color: Color(0xFF3F51B5)),
+                                    size: 18, color: AppTheme.primary),
                                 const SizedBox(width: 8),
                                 Text(
                                   _t('photos_label'),
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF3F51B5),
+                                    color: AppTheme.primary,
                                   ),
                                 ),
                               ],
@@ -548,8 +542,8 @@ class _MyRequestDetailScreenState extends State<MyRequestDetailScreen> {
                       Expanded(
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF3F51B5),
-                            side: const BorderSide(color: Color(0xFF3F51B5)),
+                            foregroundColor: AppTheme.primary,
+                            side: const BorderSide(color: AppTheme.primary),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(28),
@@ -618,7 +612,7 @@ class _InfoRow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, size: 16, color: const Color(0xFF3F51B5)),
+            Icon(icon, size: 16, color: AppTheme.primary),
             const SizedBox(width: 6),
             Text(
               label,

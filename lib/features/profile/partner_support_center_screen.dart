@@ -11,9 +11,9 @@ import '../../core/app_localizations.dart';
 import '../../core/firebase_service.dart';
 import '../../firebase_options.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import '../../core/theme.dart';
 
 const String partnerSupportCenterRouteName = '/partner-support-center';
-const Color _royalNavy = Color(0xFF1E293B);
 
 class PartnerSupportCenterScreen extends StatefulWidget {
   const PartnerSupportCenterScreen({super.key});
@@ -130,7 +130,7 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(context.l10n('partner_upload_removed')),
-        backgroundColor: _royalNavy,
+        backgroundColor: AppTheme.primary,
       ),
     );
   }
@@ -158,7 +158,7 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(context.l10n('partner_upload_success')),
-          backgroundColor: _royalNavy,
+          backgroundColor: AppTheme.primary,
         ),
       );
       return;
@@ -183,7 +183,7 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(context.l10n('partner_upload_success')),
-        backgroundColor: _royalNavy,
+        backgroundColor: AppTheme.primary,
       ),
     );
   }
@@ -217,7 +217,7 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(context.l10n('partner_upload_success')),
-        backgroundColor: _royalNavy,
+        backgroundColor: AppTheme.primary,
       ),
     );
   }
@@ -284,9 +284,9 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: _royalNavy, width: 1.2),
+                border: Border.all(color: AppTheme.primary, width: 1.2),
               ),
-              child: const Icon(Icons.close, size: 14, color: _royalNavy),
+              child: const Icon(Icons.close, size: 14, color: AppTheme.primary),
             ),
           ),
         ),
@@ -298,8 +298,6 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: _royalNavy,
-        foregroundColor: Colors.white,
         title: Text(context.l10n('partner_support_center_title')),
       ),
       body: SingleChildScrollView(
@@ -425,7 +423,7 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
                         );
                       },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _royalNavy,
+                  backgroundColor: AppTheme.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -453,19 +451,19 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _royalNavy.withValues(alpha: 0.08),
+        color: AppTheme.primary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: _royalNavy.withValues(alpha: 0.2)),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, color: _royalNavy, size: 28),
+          const Icon(Icons.info_outline, color: AppTheme.primary, size: 28),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               context.l10n('partner_support_center_info'),
               style: const TextStyle(
-                color: _royalNavy,
+                color: AppTheme.primary,
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -504,7 +502,7 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: _royalNavy.withValues(alpha: 0.06),
+              color: AppTheme.primary.withValues(alpha: 0.06),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -516,10 +514,10 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: _royalNavy.withValues(alpha: 0.1),
+                color: AppTheme.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: _royalNavy, size: 26),
+              child: Icon(icon, color: AppTheme.primary, size: 26),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -530,7 +528,7 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
                     title,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: _royalNavy,
+                      color: AppTheme.textPrimary,
                       fontSize: 15,
                     ),
                   ),
@@ -576,7 +574,7 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
                       padding: const EdgeInsets.only(left: 8),
                       child: Text(
                         '+${_portfolioImages.length - 2}',
-                        style: const TextStyle(color: _royalNavy, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold),
                       ),
                     ),
                 ],
@@ -594,7 +592,7 @@ class _PartnerSupportCenterScreenState extends State<PartnerSupportCenterScreen>
                 ),
               )
             else
-              const Icon(Icons.upload_file, color: _royalNavy, size: 26),
+              const Icon(Icons.upload_file, color: AppTheme.primary, size: 26),
           ],
         ),
       ),

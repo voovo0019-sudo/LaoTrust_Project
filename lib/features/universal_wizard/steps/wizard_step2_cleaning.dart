@@ -97,7 +97,7 @@ class WizardStep2Cleaning extends StatelessWidget {
         children: [
           Text(_t('wizard_cleaning_scale_title'),
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                  fontWeight: FontWeight.bold, color: kWizardTitleColor)),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -130,7 +130,7 @@ class WizardStep2Cleaning extends StatelessWidget {
           _t(titleKey),
           style: const TextStyle(
             fontWeight: FontWeight.bold,
-            color: kWizardRoyalBlue,
+            color: kWizardTitleColor,
           ),
         ),
         const SizedBox(height: 8),
@@ -180,7 +180,7 @@ class WizardStep2Cleaning extends StatelessWidget {
       children: [
         Text(_t('cleaning_house_type'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -212,7 +212,7 @@ class WizardStep2Cleaning extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('cleaning_room_count'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Row(children: [
               for (final n in ['1', '2', '3', '4+'])
@@ -231,7 +231,7 @@ class WizardStep2Cleaning extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('cleaning_bathroom_count'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Row(children: [
               for (final n in ['1', '2', '3+'])
@@ -289,7 +289,7 @@ class WizardStep2Cleaning extends StatelessWidget {
           children: [
             Text(_t('cleaning_visit_target'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -313,7 +313,7 @@ class WizardStep2Cleaning extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('cleaning_visit_cycle'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -387,7 +387,7 @@ class WizardStep2Cleaning extends StatelessWidget {
           children: [
             Text(_t('cleaning_bedding_type'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -410,7 +410,7 @@ class WizardStep2Cleaning extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('cleaning_appliance_count'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Row(children: [
               for (final n in [
@@ -445,7 +445,7 @@ class WizardStep2Cleaning extends StatelessWidget {
           children: [
             Text(_t('cleaning_appliance_type'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -469,7 +469,7 @@ class WizardStep2Cleaning extends StatelessWidget {
             const SizedBox(height: 12),
             Text(_t('cleaning_appliance_count'),
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                    fontWeight: FontWeight.bold, color: kWizardTitleColor)),
             const SizedBox(height: 8),
             Row(children: [
               for (final n in [

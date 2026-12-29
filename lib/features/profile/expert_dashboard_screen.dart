@@ -9,9 +9,9 @@ import '../../core/app_localizations.dart';
 import '../../core/verified_badge_service.dart';
 import '../../core/location_service.dart';
 import '../../services/expert_availability_service.dart';
+import '../../core/theme.dart';
 
 const String expertDashboardRouteName = '/expert-dashboard';
-const Color _royalNavy = Color(0xFF1E293B);
 
 class ExpertDashboardScreen extends StatefulWidget {
   const ExpertDashboardScreen({super.key});
@@ -76,8 +76,6 @@ class _ExpertDashboardScreenState extends State<ExpertDashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: _royalNavy,
-        foregroundColor: Colors.white,
         title: Text(context.l10n('expert_dashboard_title')),
       ),
       body: RefreshIndicator(
@@ -116,7 +114,7 @@ class _ExpertDashboardScreenState extends State<ExpertDashboardScreen> {
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: _royalNavy.withValues(alpha: 0.08),
+            color: AppTheme.primary.withValues(alpha: 0.08),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -124,7 +122,7 @@ class _ExpertDashboardScreenState extends State<ExpertDashboardScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.radar, color: _royalNavy, size: 28),
+          const Icon(Icons.radar, color: AppTheme.primary, size: 28),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -132,7 +130,7 @@ class _ExpertDashboardScreenState extends State<ExpertDashboardScreen> {
               children: [
                 Text(
                   context.l10n('expert_duty_toggle_title'),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _royalNavy),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -150,8 +148,8 @@ class _ExpertDashboardScreenState extends State<ExpertDashboardScreen> {
             Switch(
               value: _dutyOn,
               onChanged: _toggleDuty,
-              activeTrackColor: _royalNavy.withValues(alpha: 0.5),
-              activeThumbColor: _royalNavy,
+              activeTrackColor: AppTheme.primary.withValues(alpha: 0.5),
+              activeThumbColor: AppTheme.primary,
             ),
         ],
       ),

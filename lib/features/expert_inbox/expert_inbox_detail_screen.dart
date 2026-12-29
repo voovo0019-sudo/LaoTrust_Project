@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/translation_mapper.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../data/firestore_schema.dart';
-
-const Color _kRoyalBlue = Color(0xFF1E3A8A);
+import '../../core/theme.dart';
 
 class ExpertInboxDetailScreen extends StatefulWidget {
   const ExpertInboxDetailScreen({
@@ -163,7 +162,7 @@ class _ExpertInboxDetailScreenState extends State<ExpertInboxDetailScreen> {
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: _kRoyalBlue,
+                color: AppTheme.primary,
               ),
             ),
             const SizedBox(height: 20),
@@ -207,7 +206,7 @@ class _ExpertInboxDetailScreenState extends State<ExpertInboxDetailScreen> {
               height: 52,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _kRoyalBlue,
+                  backgroundColor: AppTheme.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(28),
@@ -265,7 +264,7 @@ class _ExpertInboxDetailScreenState extends State<ExpertInboxDetailScreen> {
             value,
             style: const TextStyle(
               fontSize: 15,
-              color: Color(0xFF1E293B),
+              color: AppTheme.textPrimary,
             ),
           ),
           const Divider(height: 24),
@@ -335,15 +334,9 @@ class _ExpertInboxDetailScreenState extends State<ExpertInboxDetailScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: _kRoyalBlue,
         title: Text(
           categoryTitle,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -362,7 +355,7 @@ class _ExpertInboxDetailScreenState extends State<ExpertInboxDetailScreen> {
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: _kRoyalBlue,
+                          color: AppTheme.primary,
                         ),
                       ),
                       if (subTypeTitle.isNotEmpty)
@@ -421,7 +414,7 @@ class _ExpertInboxDetailScreenState extends State<ExpertInboxDetailScreen> {
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor:
-                            _quoteSent ? Colors.grey : _kRoyalBlue,
+                            _quoteSent ? Colors.grey : AppTheme.primary,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(28),

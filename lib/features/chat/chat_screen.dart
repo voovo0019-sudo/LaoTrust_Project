@@ -15,7 +15,6 @@ import '../../services/firebase_service.dart';
 class ChatScreen extends ConsumerWidget {
   const ChatScreen({super.key});
   static const String routeName = '/chat';
-  static const Color _appBarBlue = Color(0xFF1E3A8A);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,8 +23,6 @@ class ChatScreen extends ConsumerWidget {
     if (currentUser == null) {
       return Scaffold(
         appBar: AppBar(
-          backgroundColor: _appBarBlue,
-          foregroundColor: Colors.white,
           title: Text(context.l10n('chat')),
           centerTitle: true,
         ),
@@ -43,8 +40,6 @@ class ChatScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: _appBarBlue,
-        foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
@@ -63,7 +58,7 @@ class ChatScreen extends ConsumerWidget {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF1E3A8A)),
+              child: CircularProgressIndicator(color: AppTheme.primary),
             );
           }
           if (snapshot.hasError) {
@@ -176,11 +171,11 @@ class _ChatRoomTile extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E3A8A).withValues(alpha: 0.08),
+              color: AppTheme.primary.withValues(alpha: 0.08),
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.chat_bubble_outline,
-                color: Color(0xFF1E3A8A), size: 22),
+                color: AppTheme.primary, size: 22),
           ),
           title: Row(
             children: [
@@ -192,8 +187,8 @@ class _ChatRoomTile extends StatelessWidget {
                     fontWeight: hasUnread ? FontWeight.w800 : FontWeight.w600,
                     fontSize: 15,
                     color: hasUnread
-                        ? const Color(0xFF1E3A8A)
-                        : const Color(0xFF1E293B),
+                        ? AppTheme.primary
+                        : AppTheme.textPrimary,
                   ),
                 ),
               ),

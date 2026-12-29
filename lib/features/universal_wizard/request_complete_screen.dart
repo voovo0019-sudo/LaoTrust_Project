@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/translation_mapper.dart';
 import '../../core/providers/radar_provider.dart';
+import '../../core/theme.dart';
 
 class RequestCompleteScreen extends ConsumerStatefulWidget {
   const RequestCompleteScreen({
@@ -104,12 +105,12 @@ class _RequestCompleteScreenState
                 height: 100,
                 decoration: BoxDecoration(
                   color:
-                      const Color(0xFF3B5BDB).withValues(alpha: 0.1),
+                      AppTheme.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.check_circle_rounded,
-                  color: Color(0xFF3B5BDB),
+                  color: AppTheme.primary,
                   size: 64,
                 ),
               ),
@@ -142,7 +143,7 @@ class _RequestCompleteScreenState
                   color: const Color(0xFFF5F7FF),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: const Color(0xFF3B5BDB).withValues(alpha: 0.2),
+                    color: AppTheme.primary.withValues(alpha: 0.2),
                   ),
                 ),
                 child: Column(
@@ -160,7 +161,7 @@ class _RequestCompleteScreenState
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF3B5BDB),
+                        color: AppTheme.primary,
                         letterSpacing: 1.5,
                       ),
                     ),
@@ -209,7 +210,7 @@ class _RequestCompleteScreenState
                           size: 16,
                           color: _isSaveComplete
                               ? const Color(0xFF2E7D32)
-                              : const Color(0xFF3B5BDB),
+                              : AppTheme.primary,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -220,7 +221,7 @@ class _RequestCompleteScreenState
                             fontSize: 13,
                             color: _isSaveComplete
                                 ? const Color(0xFF2E7D32)
-                                : const Color(0xFF3B5BDB),
+                                : AppTheme.primary,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -235,7 +236,7 @@ class _RequestCompleteScreenState
                         valueColor: AlwaysStoppedAnimation<Color>(
                           _isSaveComplete
                               ? const Color(0xFF2E7D32)
-                              : const Color(0xFF3B5BDB),
+                              : AppTheme.primary,
                         ),
                         minHeight: 6,
                       ),
@@ -251,10 +252,10 @@ class _RequestCompleteScreenState
                       ? () => context.go('/my_requests')
                       : null,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF3B5BDB),
+                    foregroundColor: AppTheme.primary,
                     side: BorderSide(
                       color: _isSaveComplete
-                          ? const Color(0xFF3B5BDB)
+                          ? AppTheme.primary
                           : Colors.grey.shade300,
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -280,7 +281,7 @@ class _RequestCompleteScreenState
                     ref.read(radarProvider.notifier).trigger();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3B5BDB),
+                    backgroundColor: AppTheme.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(

@@ -83,7 +83,7 @@ class WizardStep2Tutoring extends StatelessWidget {
       children: [
         Text(_t('tutor_class_type_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -113,7 +113,7 @@ class WizardStep2Tutoring extends StatelessWidget {
       children: [
         Text(_t('wizard_tutoring_level_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -142,7 +142,7 @@ class WizardStep2Tutoring extends StatelessWidget {
       children: [
         Text(_t('tutor_exp_title'),
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: kWizardRoyalBlue)),
+                fontWeight: FontWeight.bold, color: kWizardTitleColor)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,

@@ -68,7 +68,7 @@ class WizardStep3 extends StatelessWidget {
             style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: kWizardRoyalBlue),
+                color: kWizardTitleColor),
           ),
           const SizedBox(height: 8),
           Text(
@@ -128,7 +128,7 @@ class WizardStep3 extends StatelessWidget {
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 15,
-            color: hasError ? Colors.red.shade600 : kWizardRoyalBlue,
+            color: hasError ? Colors.red.shade600 : kWizardTitleColor,
           ),
         ),
         const SizedBox(height: 4),
@@ -304,7 +304,7 @@ class WizardStep3 extends StatelessWidget {
         Text(
           photoPrompt,
           style: const TextStyle(
-              fontWeight: FontWeight.w600, color: kWizardRoyalBlue),
+              fontWeight: FontWeight.w600, color: kWizardTitleColor),
         ),
         const SizedBox(height: 8),
         Text(
@@ -464,7 +464,7 @@ class WizardStep3 extends StatelessWidget {
         Text(
           l10n('wizard_step3_location_title'),
           style: const TextStyle(
-              fontWeight: FontWeight.bold, color: kWizardRoyalBlue),
+              fontWeight: FontWeight.bold, color: kWizardTitleColor),
         ),
         const SizedBox(height: 10),
         TextField(
@@ -522,7 +522,7 @@ class WizardStep3 extends StatelessWidget {
         Text(
           l10n('wizard_depth3_schedule_title'),
           style: const TextStyle(
-              fontWeight: FontWeight.bold, color: kWizardRoyalBlue),
+              fontWeight: FontWeight.bold, color: kWizardTitleColor),
         ),
         const SizedBox(height: 10),
         Row(

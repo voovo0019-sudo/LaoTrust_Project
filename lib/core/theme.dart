@@ -218,7 +218,14 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: surfaceSubtle,
         selectedColor: primary,
-        labelStyle: const TextStyle(fontSize: 13),
+        checkmarkColor: white,
+        // 글자색을 비워 두면 폰에서 흰색으로 그려져 안 보인다. 반드시 색을 지정한다.
+        labelStyle: TextStyle(
+          fontSize: 13,
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? white : textPrimary,
+          ),
+        ),
         side: const BorderSide(color: line),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusChip),

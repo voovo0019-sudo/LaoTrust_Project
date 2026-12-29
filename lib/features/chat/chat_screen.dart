@@ -18,6 +18,14 @@ class ChatScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 로그인·로그아웃이 바뀌면 이 탭도 바로 다시 그린다.
+    return StreamBuilder(
+      stream: auth.authStateChanges(),
+      builder: (context, _) => _buildForCurrentUser(context, ref),
+    );
+  }
+
+  Widget _buildForCurrentUser(BuildContext context, WidgetRef ref) {
     final currentUser = auth.currentUser;
 
     if (currentUser == null) {

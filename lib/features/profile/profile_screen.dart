@@ -3,6 +3,7 @@
 // Trust-first: Verified 배지 시스템. 화이트리스트 완전 제거 - Firebase Phone Auth 단일화
 // =============================================================================
 
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,6 +52,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _savingProfile = false;
   bool _profileSaved = false;
   String _selectedCountryCode = '+856';
+  StreamSubscription<Object?>? _authSubscription;
+  StreamSubscription<Object?>? _profileSubscription;
+  String? _profileUid;
+  String _filledName = '';
+  String _filledPhone = '';
+  String _filledCode = '+856';
+  int _profileRetryCount = 0;
 
   String _digitsOnly(String input) => input.replaceAll(RegExp(r'[^0-9]'), '');
 
@@ -61,7 +69,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       clearPostLoginRedirect();
     }
     _loadVerified();
+    _profileUid = auth.currentUser?.uid;
     _loadUserProfile();
+    _authSubscription = auth.authStateChanges().listen((_) => _onAuthChanged());
     if (widget.openPhoneAuthOnStart) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
@@ -72,6 +82,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   void dispose() {
+    _authSubscription?.cancel();
+    _profileSubscription?.cancel();
     _nameController.dispose();
     _phoneController.dispose();
     super.dispose();
@@ -82,37 +94,81 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (mounted) setState(() => _verified = v);
   }
 
-  Future<void> _loadUserProfile() async {
+  /// 계정이 바뀌면 이전 계정의 이름·전화번호를 비우고 새로 불러온다.
+  void _onAuthChanged() {
+    final uid = auth.currentUser?.uid;
+    if (!mounted || uid == _profileUid) return;
+    _profileUid = uid;
+    _filledName = '';
+    _filledPhone = '';
+    _filledCode = '+856';
+    _profileRetryCount = 0;
+    setState(() {
+      _nameController.clear();
+      _phoneController.clear();
+      _selectedCountryCode = '+856';
+      _profileSaved = false;
+    });
+    _loadUserProfile();
+  }
+
+  /// 저장된 이름·전화번호를 불러온다.
+  /// 첫 로그인 직후에는 알림 토큰만 든 불완전한 값이 먼저 올 수 있어,
+  /// 한 번 받고 끝내지 않고 로그인해 있는 동안 계속 받아 채운다.
+  void _loadUserProfile() {
+    _profileSubscription?.cancel();
+    _profileSubscription = null;
     final uid = auth.currentUser?.uid;
     if (uid == null) return;
-    try {
-      final doc = await FirebaseFirestore.instance
-          .collection(kColUsers)
-          .doc(uid)
-          .get()
-          .timeout(const Duration(seconds: 5));
+    _profileSubscription = FirebaseFirestore.instance
+        .collection(kColUsers)
+        .doc(uid)
+        .snapshots(includeMetadataChanges: true)
+        .listen((doc) {
+      if (!mounted || uid != auth.currentUser?.uid) return;
       final data = doc.data();
-      if (data != null && mounted) {
-        setState(() {
-          _nameController.text = data[UserFields.displayName]?.toString() ?? '';
-          final savedPhone = data[UserFields.phone]?.toString() ?? '';
-          // 저장된 전화번호에서 국가코드 분리
-          final matchedCode = kCountryPhoneCodes
-              .map((e) => e['code']!)
-              .firstWhere(
-                (code) => savedPhone.startsWith(code),
-                orElse: () => '+856',
-              );
-          if (savedPhone.startsWith(matchedCode)) {
-            _selectedCountryCode = matchedCode;
-            _phoneController.text =
-                savedPhone.substring(matchedCode.length).trim();
-          } else {
-            _phoneController.text = savedPhone;
-          }
-        });
-      }
-    } catch (_) {}
+      if (data != null) _fillProfileFields(data);
+    }, onError: (_) {
+      // 연결이 끊기면 1초 뒤 다시 시도한다 (최대 5회).
+      if (_profileRetryCount >= 5) return;
+      _profileRetryCount++;
+      Future.delayed(const Duration(seconds: 1), () {
+        if (!mounted || uid != auth.currentUser?.uid) return;
+        _loadUserProfile();
+      });
+    });
+  }
+
+  void _fillProfileFields(Map<String, dynamic> data) {
+    // 사용자가 이미 입력을 시작했으면 덮어쓰지 않는다.
+    if (_nameController.text != _filledName ||
+        _phoneController.text != _filledPhone ||
+        _selectedCountryCode != _filledCode) {
+      return;
+    }
+    final name = data[UserFields.displayName]?.toString() ?? '';
+    final savedPhone = data[UserFields.phone]?.toString() ?? '';
+    // 저장된 전화번호에서 국가코드 분리
+    final code = kCountryPhoneCodes
+        .map((e) => e['code']!)
+        .firstWhere(
+          (c) => savedPhone.startsWith(c),
+          orElse: () => '+856',
+        );
+    final phone = savedPhone.startsWith(code)
+        ? savedPhone.substring(code.length).trim()
+        : savedPhone;
+    if (name == _filledName && phone == _filledPhone && code == _filledCode) {
+      return;
+    }
+    setState(() {
+      _filledName = name;
+      _filledPhone = phone;
+      _filledCode = code;
+      _nameController.text = name;
+      _phoneController.text = phone;
+      _selectedCountryCode = code;
+    });
   }
 
   Future<void> _saveProfile() async {

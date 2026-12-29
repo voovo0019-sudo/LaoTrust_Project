@@ -51,7 +51,11 @@ Future<UserCredential?> signInWithGoogle() async {
     } else {
       credential = await FirebaseAuth.instance.signInWithProvider(googleProvider);
     }
-    await saveFcmTokenAfterLogin();
+    try {
+      await saveFcmTokenAfterLogin();
+    } catch (_) {
+      // 알림 토큰 저장에 실패해도 로그인은 성공으로 처리한다.
+    }
     return credential;
   } on FirebaseAuthException catch (e) {
     if (e.code == 'popup-closed-by-user' ||

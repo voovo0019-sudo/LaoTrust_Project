@@ -187,6 +187,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
   }
 
   final ScrollController _jobsScrollController = ScrollController();
+  double _jobsScrollStep = 252;
 
   void _scrollJobsBy(double delta) {
     if (!_jobsScrollController.hasClients) return;
@@ -199,7 +200,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
     );
   }
 
-  Widget _jobsArrowButton({required IconData icon, required String tooltip, required VoidCallback onTap}) {
+  Widget _jobsArrowButton({required IconData icon, required String tooltip, required VoidCallback? onTap}) {
     return Tooltip(
       message: tooltip,
       child: Material(
@@ -211,10 +212,41 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
           child: SizedBox(
             width: 44,
             height: 44,
-            child: Icon(icon, color: AppTheme.textPrimary),
+            child: Icon(icon, color: onTap == null ? AppTheme.inputBorder : AppTheme.textPrimary),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildJobsArrows(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _jobsScrollController,
+      builder: (context, _) {
+        bool canPrevious = false;
+        bool canNext = true;
+        if (_jobsScrollController.hasClients && _jobsScrollController.position.hasContentDimensions) {
+          final position = _jobsScrollController.position;
+          canPrevious = position.pixels > position.minScrollExtent + 1;
+          canNext = position.pixels < position.maxScrollExtent - 1;
+        }
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _jobsArrowButton(
+              icon: Icons.chevron_left,
+              tooltip: MaterialLocalizations.of(context).previousPageTooltip,
+              onTap: canPrevious ? () => _scrollJobsBy(-_jobsScrollStep) : null,
+            ),
+            const SizedBox(width: AppTheme.space8),
+            _jobsArrowButton(
+              icon: Icons.chevron_right,
+              tooltip: MaterialLocalizations.of(context).nextPageTooltip,
+              onTap: canNext ? () => _scrollJobsBy(_jobsScrollStep) : null,
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -660,14 +692,18 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 0),
-          child: Text(
-            context.l10n('section_quick_jobs'),
-            style: kHomeSectionTitleTextStyle,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.l10n('section_quick_jobs'),
+                style: kHomeSectionTitleTextStyle,
+              ),
+            ),
+            _buildJobsArrows(context),
+          ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppTheme.space8),
         _buildPremiumPostCard(context),
         const SizedBox(height: 10),
         StreamBuilder(
@@ -728,8 +764,9 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
               builder: (context, constraints) {
                 final bool wide = constraints.maxWidth >= 900;
                 final double cardWidth = wide
-                    ? ((constraints.maxWidth - AppTheme.space12 * 2) / 3).clamp(240.0, 360.0)
+                    ? (constraints.maxWidth - AppTheme.space12 * 2) / 3
                     : 240.0;
+                _jobsScrollStep = cardWidth + AppTheme.space12;
                 final Widget jobList = SizedBox(
                   height: 252,
                   child: ListView.separated(
@@ -901,36 +938,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                     },
                   ),
                 );
-                final double step = cardWidth + AppTheme.space12;
-                return Stack(
-                  children: [
-                    jobList,
-                    Positioned(
-                      left: 4,
-                      top: 0,
-                      bottom: 0,
-                      child: Center(
-                        child: _jobsArrowButton(
-                          icon: Icons.chevron_left,
-                          tooltip: MaterialLocalizations.of(context).previousPageTooltip,
-                          onTap: () => _scrollJobsBy(-step),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      right: 4,
-                      top: 0,
-                      bottom: 0,
-                      child: Center(
-                        child: _jobsArrowButton(
-                          icon: Icons.chevron_right,
-                          tooltip: MaterialLocalizations.of(context).nextPageTooltip,
-                          onTap: () => _scrollJobsBy(step),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
+                return jobList;
               },
             );
                   },

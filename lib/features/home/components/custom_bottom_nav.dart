@@ -23,39 +23,45 @@ class CustomBottomNav extends StatelessWidget {
       shape: const Border(top: BorderSide(color: AppTheme.line, width: 1)),
       child: SafeArea(
         top: false,
-        child: Row(
-          children: [
-            _NavItem(
-              icon: Icons.home_outlined,
-              activeIcon: Icons.home,
-              label: context.l10n('home'),
-              isSelected: currentIndex == 0,
-              onTap: () => onIndexChanged(0),
+        child: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppTheme.contentMaxWidth),
+            child: Row(
+              children: [
+                _NavItem(
+                  icon: Icons.home_outlined,
+                  activeIcon: Icons.home,
+                  label: context.l10n('home'),
+                  isSelected: currentIndex == 0,
+                  onTap: () => onIndexChanged(0),
+                ),
+                _NavItem(
+                  icon: Icons.work_outline,
+                  activeIcon: Icons.work,
+                  label: context.l10n('jobs'),
+                  isSelected: currentIndex == 1,
+                  onTap: () => onIndexChanged(1),
+                ),
+                _NavItem(
+                  icon: Icons.chat_bubble_outline,
+                  activeIcon: Icons.chat_bubble,
+                  label: context.l10n('chat'),
+                  isSelected: currentIndex == 2,
+                  onTap: () => onIndexChanged(2),
+                  badgeCount: chatBadgeCount,
+                ),
+                _NavItem(
+                  icon: Icons.person_outline,
+                  activeIcon: Icons.person,
+                  label: context.l10n('profile'),
+                  isSelected: currentIndex == 3,
+                  onTap: () => onIndexChanged(3),
+                  badgeCount: profileBadgeCount,
+                ),
+              ],
             ),
-            _NavItem(
-              icon: Icons.work_outline,
-              activeIcon: Icons.work,
-              label: context.l10n('jobs'),
-              isSelected: currentIndex == 1,
-              onTap: () => onIndexChanged(1),
-            ),
-            _NavItem(
-              icon: Icons.chat_bubble_outline,
-              activeIcon: Icons.chat_bubble,
-              label: context.l10n('chat'),
-              isSelected: currentIndex == 2,
-              onTap: () => onIndexChanged(2),
-              badgeCount: chatBadgeCount,
-            ),
-            _NavItem(
-              icon: Icons.person_outline,
-              activeIcon: Icons.person,
-              label: context.l10n('profile'),
-              isSelected: currentIndex == 3,
-              onTap: () => onIndexChanged(3),
-              badgeCount: profileBadgeCount,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -101,7 +107,7 @@ class _NavItem extends StatelessWidget {
                   if (badgeCount > 0)
                     Positioned(
                       top: -4,
-                      left: 14,
+                      left: 16,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 4,

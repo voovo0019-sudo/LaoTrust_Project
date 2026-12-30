@@ -12,6 +12,7 @@ import '../../core/app_localizations.dart';
 import '../../core/firebase_service.dart';
 import '../../core/translation_mapper.dart';
 import '../../core/country_phone_codes.dart';
+import '../../core/fixed_salary_phrases.dart';
 import '../../core/lao_regions.dart';
 import '../../core/location_service.dart';
 import '../../data/firestore_schema.dart';
@@ -207,10 +208,11 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
       final detail = _descriptionController.text.trim();
 
       final sourceLang = Localizations.localeOf(context).languageCode;
+      final fixedSalary = fixedSalaryTriple(salary);
       final inputData = <String, String>{
         if (isOtherJob) 'title': title,
         'location': locText,
-        'salary': salary,
+        if (fixedSalary == null) 'salary': salary,
         'detail': detail,
       };
 
@@ -234,6 +236,8 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
             k: {'ko': inputData[k]!, 'en': inputData[k]!, 'lo': inputData[k]!},
         };
       }
+
+      if (fixedSalary != null) bundled['salary'] = fixedSalary;
 
       if (!isOtherJob) {
         final catalogEntry = kQuickJobCatalog[selectedType];

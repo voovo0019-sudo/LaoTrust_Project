@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/app_localizations.dart';
 import '../../../core/firebase_service.dart';
-import '../../../core/lao_regions.dart';
 import '../../../core/quick_job_triple_map_builder.dart';
 import '../../../core/theme.dart';
 import '../../../core/translation_mapper.dart';
 import '../../../data/firestore_schema.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/firebase_service.dart';
+import '../../jobs/job_display.dart';
 import 'section_title_style.dart';
 
 /// v13.9: 급구 표시는 [pickQuickJobI18nForDisplay](힐링 포함) — EN/LO 한글 숨김 유지.
@@ -149,16 +149,6 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
       lang,
       context,
     );
-  }
-
-  /// 화면 표시용 장소: 지역 이름 뒤에 자세한 위치를 붙인다. 지역이 없는 예전 공고는 [detail]만.
-  String _placeLine(BuildContext context, Map<String, dynamic> job, String detail) {
-    final lang = Localizations.localeOf(context).languageCode;
-    final region = laoRegionFullName(job[JobFields.regionId]?.toString() ?? '', lang);
-    if (region.isEmpty) return detail;
-    final m = job['locMap'] ?? job[JobFields.locationI18n];
-    final hasDetail = m is Map && m.values.any((v) => v.toString().trim().isNotEmpty);
-    return hasDetail && detail.isNotEmpty ? '$region · $detail' : region;
   }
 
   String _displayJobSalary(BuildContext context, Map<String, dynamic> job) {
@@ -497,7 +487,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                   children: [
                     const Icon(Icons.location_on_outlined, size: 16, color: AppTheme.textSecondary),
                     const SizedBox(width: 6),
-                    Expanded(child: Text('${ctx.l10n('location')}: ${_placeLine(ctx, job, locationLine)}', style: _qjTextStyle(fontSize: 14))),
+                    Expanded(child: Text('${ctx.l10n('location')}: ${jobPlaceLine(job, locationLine, lang)}', style: _qjTextStyle(fontSize: 14))),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -905,7 +895,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
-                                          _placeLine(context, job, location),
+                                          jobPlaceLine(job, location, lang),
                                           style: _qjTextStyle(fontSize: 12, color: AppTheme.textSecondary),
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,

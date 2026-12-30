@@ -1,14 +1,22 @@
 // =============================================================================
-// LT-10 [일자리 탭] 라오스 전역의 실시간 일자리 · 지역/직종 필터 + 채용 공고 리스트
-// 다국어(KR/LA/EN) 실시간 변환. 유지: 하단 내비에서 진입.
+// 일자리 탭: 등록된 실제 공고 목록 + 검색 + 지역·직종 고르기
+// 공고는 홈의 급구 알바와 같은 저장소(jobs)를 실시간으로 읽는다.
 // =============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/providers/providers.dart';
+
 import '../../core/app_localizations.dart';
-import '../../core/location_service.dart';
+import '../../core/lao_regions.dart';
+import '../../core/providers/providers.dart';
+import '../../core/quick_job_triple_map_builder.dart';
 import '../../core/theme.dart';
+import '../../core/translation_mapper.dart';
+import '../../data/firestore_schema.dart';
+import '../../services/firebase_service.dart';
+import '../../shared/widgets/option_picker_sheet.dart';
+import '../../shared/widgets/region_picker_sheet.dart';
+import 'job_display.dart';
 
 class JobsScreen extends ConsumerStatefulWidget {
   const JobsScreen({super.key});
@@ -19,298 +27,430 @@ class JobsScreen extends ConsumerStatefulWidget {
 }
 
 class _JobsScreenState extends ConsumerState<JobsScreen> {
-  String? _selectedRegionKey;
-  String? _selectedTypeKey;
-
-  LocationPoint? _userLocation;
-  bool _shownDefaultLocationInfo = false;
-
-  // 지역/직종/일자리 정보를 모두 번역 키로 관리하여 다국어 100% 적용.
-  static const List<String> _regionKeys = [
-    'location_near_vientiane_hall',
-    'location_downtown',
-    'location_near_that_luang',
-  ];
-
-  static const List<String> _typeKeys = [
-    'job_type_service',
-    'job_type_labor',
-    'job_type_delivery',
-  ];
-
-  final List<Map<String, String>> _jobList = [
-    {
-      'titleKey': 'job_title_restaurant_server',
-      'locationKey': 'location_near_vientiane_hall',
-      'salaryKey': 'salary_15k_per_hour',
-      'typeKey': 'job_type_service',
-    },
-    {
-      'titleKey': 'job_title_simple_labor',
-      'locationKey': 'location_near_that_luang',
-      'salaryKey': 'salary_negotiable',
-      'typeKey': 'job_type_labor',
-    },
-    {
-      'titleKey': 'job_title_cafe_part_time',
-      'locationKey': 'location_downtown',
-      'salaryKey': 'salary_12k_per_hour',
-      'typeKey': 'job_type_service',
-    },
-    {
-      'titleKey': 'job_title_delivery_helper',
-      'locationKey': 'location_downtown',
-      'salaryKey': 'salary_negotiable',
-      'typeKey': 'job_type_delivery',
-    },
-  ];
-
-  List<Map<String, String>> get _filteredJobs {
-    var list = _jobList;
-    if (_selectedRegionKey != null) {
-      list = list.where((j) => j['locationKey'] == _selectedRegionKey).toList();
-    }
-    if (_selectedTypeKey != null) {
-      list = list.where((j) => j['typeKey'] == _selectedTypeKey).toList();
-    }
-    return list;
-  }
+  final TextEditingController _searchController = TextEditingController();
+  late Stream<List<Map<String, dynamic>>> _jobs;
+  String _query = '';
+  String? _regionId;
+  String? _jobType;
 
   @override
   void initState() {
     super.initState();
-    _initLocation();
+    _jobs = FirebaseService().watchQuickJobs();
   }
 
-  Future<void> _initLocation() async {
-    final (loc, usedDefault) = await getUserLocationOrDefault();
-    if (!mounted) return;
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool get _hasFilter => _query.trim().isNotEmpty || _regionId != null || _jobType != null;
+
+  void _resetFilters() {
+    _searchController.clear();
     setState(() {
-      _userLocation = loc;
+      _query = '';
+      _regionId = null;
+      _jobType = null;
     });
-    if (usedDefault && !_shownDefaultLocationInfo) {
-      _shownDefaultLocationInfo = true;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n('location_permission_denied_vientiane_default'),
+  }
+
+  /// 직종 목록이 생기기 전 공고는 '기타'로 본다.
+  String _typeOf(Map<String, dynamic> job) {
+    final type = job['tag']?.toString() ?? '';
+    return kQuickJobCatalog.containsKey(type) ? type : 'other';
+  }
+
+  String _typeLabel(String type, String lang) => type == 'other'
+      ? context.l10n('category_other')
+      : (kQuickJobCatalog[type]?[lang] ?? kQuickJobCatalog[type]?['en'] ?? type);
+
+  bool _isExpired(Map<String, dynamic> job) {
+    final deadline = job['deadlineAt'];
+    return deadline is DateTime && deadline.isBefore(DateTime.now());
+  }
+
+  bool _matches(Map<String, dynamic> job) {
+    final regionId = job[JobFields.regionId]?.toString() ?? '';
+    if (_regionId != null && !laoRegionMatches(regionId, _regionId!)) return false;
+    final type = _typeOf(job);
+    if (_jobType != null && type != _jobType) return false;
+    final q = normalizeForSearch(_query);
+    if (q.isEmpty) return true;
+    // 세 언어를 모두 뒤져, 공고를 올린 사람과 찾는 사람의 언어가 달라도 찾힌다.
+    return <Object?>[
+      for (final key in const ['titleMap', 'locMap', 'detailMap'])
+        if (job[key] is Map) ...(job[key] as Map).values,
+      ...?kLaoRegions[regionId]?.values,
+      ...?kLaoRegions[laoRegionParentId(regionId)]?.values,
+      ...?kQuickJobCatalog[type]?.values,
+    ].any((text) => normalizeForSearch(text.toString()).contains(q));
+  }
+
+  Future<void> _pickRegion() async {
+    final picked = await showRegionPickerSheet(context, selectedId: _regionId, allowAll: true);
+    if (picked == null || !mounted) return;
+    setState(() => _regionId = picked.isEmpty ? null : picked);
+  }
+
+  Future<void> _pickJobType() async {
+    final lang = Localizations.localeOf(context).languageCode;
+    final picked = await showOptionPickerSheet(
+      context,
+      title: context.l10n('job_type_select'),
+      searchHint: context.l10n('job_type_search_hint'),
+      emptyText: context.l10n('job_type_no_result'),
+      allLabel: context.l10n('job_type_all'),
+      selectedId: _jobType,
+      options: [
+        for (final e in kQuickJobCatalog.entries)
+          PickerOption(
+            id: e.key,
+            label: _typeLabel(e.key, lang),
+            searchTerms: e.value.values.toList(),
           ),
-        ),
-      );
-    }
+      ],
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _jobType = picked.isEmpty ? null : picked);
   }
 
   @override
   Widget build(BuildContext context) {
+    final lang = Localizations.localeOf(context).languageCode;
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => ref.read(currentTabProvider.notifier).goHome(),
         ),
         title: Text(context.l10n('jobs')),
-        centerTitle: true,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            context.l10n('jobs_header'),
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppTheme.contentMaxWidth),
+          child: Column(
             children: [
-              _FilterChip(
-                label: context.l10n('job_filter_region'),
-                value: _selectedRegionKey,
-                options: _regionKeys,
-                onSelected: (v) => setState(() => _selectedRegionKey = v),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _searchController,
+                      onChanged: (v) => setState(() => _query = v),
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: context.l10n('jobs_search_hint'),
+                        prefixIcon: const Icon(Icons.search, color: AppTheme.textSecondary),
+                        suffixIcon: _query.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.close, color: AppTheme.textSecondary),
+                                tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() => _query = '');
+                                },
+                              ),
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.space8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _FilterButton(
+                            label: _regionId == null
+                                ? context.l10n('job_region_all')
+                                : laoRegionName(_regionId!, lang),
+                            active: _regionId != null,
+                            onPressed: _pickRegion,
+                          ),
+                        ),
+                        const SizedBox(width: AppTheme.space8),
+                        Expanded(
+                          child: _FilterButton(
+                            label: _jobType == null
+                                ? context.l10n('job_type_all')
+                                : _typeLabel(_jobType!, lang),
+                            active: _jobType != null,
+                            onPressed: _pickJobType,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: 12),
-              _FilterChip(
-                label: context.l10n('job_filter_type'),
-                value: _selectedTypeKey,
-                options: _typeKeys,
-                onSelected: (v) => setState(() => _selectedTypeKey = v),
+              Expanded(
+                child: StreamBuilder<List<Map<String, dynamic>>>(
+                  stream: _jobs,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return _MessageView(
+                        text: context.l10n('jobs_load_failed'),
+                        actionLabel: context.l10n('retry'),
+                        onAction: () => setState(() => _jobs = FirebaseService().watchQuickJobs()),
+                      );
+                    }
+                    if (!snapshot.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final found = snapshot.data!.where(_matches).toList();
+                    if (found.isEmpty) {
+                      return _MessageView(
+                        text: context.l10n(_hasFilter ? 'jobs_empty_filtered' : 'jobs_empty'),
+                        actionLabel: _hasFilter ? context.l10n('jobs_filter_reset') : null,
+                        onAction: _resetFilters,
+                      );
+                    }
+                    // 모집중 먼저, 마감은 뒤로 (홈과 같은 순서).
+                    return _buildList([
+                      ...found.where((j) => !_isExpired(j)),
+                      ...found.where(_isExpired),
+                    ], lang);
+                  },
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          ..._filteredJobs.map((job) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _JobCard(
-                  titleKey: job['titleKey']!,
-                  locationKey: job['locationKey']!,
-                  salaryKey: job['salaryKey']!,
-                  distanceText: _distanceTextForLocationKey(
-                    context,
-                    job['locationKey']!,
-                  ),
-                  onTap: () {},
-                  onApply: () => _showApplySuccessDialog(context),
-                ),
-              )),
-        ],
+        ),
       ),
     );
   }
 
-  LocationPoint? _locationForKey(String locationKey) {
-    switch (locationKey) {
-      case 'location_near_vientiane_hall':
-        return kVientianeCityHall;
-      case 'location_near_that_luang':
-        return const LocationPoint(17.9765, 102.6334);
-      case 'location_downtown':
-        return const LocationPoint(17.9680, 102.6130);
-      default:
-        return null;
-    }
+  Widget _buildList(List<Map<String, dynamic>> jobs, String lang) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 900 ? 3 : (constraints.maxWidth >= 600 ? 2 : 1);
+        final rows = (jobs.length / columns).ceil();
+        return ListView.builder(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          itemCount: rows + 1,
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppTheme.space8),
+                child: Text(
+                  context.l10n('jobs_count').replaceAll('{n}', '${jobs.length}'),
+                  style: const TextStyle(fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
+                ),
+              );
+            }
+            final start = (index - 1) * columns;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppTheme.space12),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var c = 0; c < columns; c++) ...[
+                      if (c > 0) const SizedBox(width: AppTheme.space12),
+                      Expanded(
+                        child: start + c < jobs.length
+                            ? _JobCard(job: jobs[start + c], expired: _isExpired(jobs[start + c]))
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
+}
 
-  String? _distanceTextForLocationKey(
-    BuildContext context,
-    String locationKey,
-  ) {
-    final userLoc = _userLocation;
-    if (userLoc == null) return null;
-    final target = _locationForKey(locationKey);
-    if (target == null) return null;
-    final km = distanceInKm(userLoc, target);
-    final displayKm = km < 10 ? km.toStringAsFixed(1) : km.toStringAsFixed(0);
-    return '${context.l10n('distance_from_here_prefix')} $displayKm km';
-  }
+class _FilterButton extends StatelessWidget {
+  const _FilterButton({required this.label, required this.active, required this.onPressed});
 
-  void _showApplySuccessDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        content: Text(context.l10n('job_apply_success')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(context.l10n('confirm')),
+  final String label;
+  final bool active;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? AppTheme.primary : AppTheme.textPrimary;
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: color,
+        backgroundColor: active ? AppTheme.primarySoft : AppTheme.background,
+        side: BorderSide(color: active ? AppTheme.primary : AppTheme.inputBorder),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamilyFallback: AppTheme.notoSansLaoFallback,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
+          const Icon(Icons.keyboard_arrow_down, size: 20),
         ],
       ),
     );
   }
 }
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.value,
-    required this.options,
-    required this.onSelected,
-  });
-  final String label;
-  final String? value;
-  final List<String> options;
-  final ValueChanged<String?> onSelected;
+class _MessageView extends StatelessWidget {
+  const _MessageView({required this.text, required this.actionLabel, required this.onAction});
+
+  final String text;
+  final String? actionLabel;
+  final VoidCallback onAction;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final optKey in options)
-                FilterChip(
-                  label: Text(context.l10n(optKey)),
-                  selected: value == optKey,
-                  onSelected: (_) => onSelected(value == optKey ? null : optKey),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                ),
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, height: 1.5, color: AppTheme.textSecondary),
+            ),
+            if (actionLabel != null) ...[
+              const SizedBox(height: AppTheme.space12),
+              TextButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
 class _JobCard extends StatelessWidget {
-  const _JobCard({
-    required this.titleKey,
-    required this.locationKey,
-    required this.salaryKey,
-    required this.distanceText,
-    required this.onTap,
-    required this.onApply,
-  });
-  final String titleKey;
-  final String locationKey;
-  final String salaryKey;
-   final String? distanceText;
-  final VoidCallback onTap;
-  final VoidCallback onApply;
+  const _JobCard({required this.job, required this.expired});
+
+  final Map<String, dynamic> job;
+  final bool expired;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final lang = Localizations.localeOf(context).languageCode;
+    String line(String key) =>
+        pickQuickJobI18nForDisplay(job[key] as Map<String, dynamic>?, lang, context);
 
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(28),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(28),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n(titleKey),
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+    final salary = line('salaryMap');
+    final place = jobPlaceLine(job, line('locMap'), lang);
+    final deadline = job['deadlineAt'];
+    final hoursLeft =
+        deadline is DateTime ? deadline.difference(DateTime.now()).inMinutes / 60.0 : null;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTheme.background,
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        border: Border.all(color: AppTheme.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.space16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: expired ? AppTheme.surfaceSubtle : AppTheme.successBg,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    expired
+                        ? context.l10n('job_deadline_passed')
+                        : (kQuickJobUiText['recruiting']?[lang] ?? 'Recruiting'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.5,
+                      fontWeight: FontWeight.w700,
+                      color: expired ? AppTheme.textSecondary : AppTheme.successText,
+                    ),
+                  ),
+                ),
+                if (!expired && hoursLeft != null) ...[
+                  const SizedBox(width: AppTheme.space8),
+                  Flexible(
+                    child: Text(
+                      context
+                          .l10n('job_deadline_left')
+                          .replaceAll('{h}', hoursLeft.toStringAsFixed(0)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.5,
+                        color: hoursLeft < 3 ? AppTheme.danger : AppTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              line('titleMap'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                height: 1.5,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
               ),
-              const SizedBox(height: 4),
+            ),
+            if (salary.isNotEmpty)
+              Text(
+                salary,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 17,
+                  height: 1.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.primary,
+                ),
+              ),
+            if (place.isNotEmpty) ...[
+              const SizedBox(height: AppTheme.space4),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.location_on, size: 16, color: colorScheme.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Text(context.l10n(locationKey), style: theme.textTheme.bodySmall),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 3),
+                    child: Icon(Icons.location_on_outlined, size: 14, color: AppTheme.textSecondary),
+                  ),
+                  const SizedBox(width: AppTheme.space4),
+                  Expanded(
+                    child: Text(
+                      place,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.5,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ),
                 ],
               ),
-              if (distanceText != null) ...[
-                const SizedBox(height: 2),
-                Text(
-                  distanceText!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 4),
-              Text(context.l10n(salaryKey), style: theme.textTheme.bodySmall?.copyWith(color: AppTheme.primary)),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton(
-                  onPressed: onApply,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                  ),
-                  child: Text(context.l10n('job_apply')),
-                ),
-              ),
             ],
-          ),
+          ],
         ),
       ),
     );

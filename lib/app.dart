@@ -98,6 +98,9 @@ final _router = GoRouter(
           initialSalary: args['salary'] as String? ?? '',
           initialDetail: args['detail'] as String? ?? '',
           initialDeadline: args['deadline'] as DateTime?,
+          initialContact: args['contact'] as String? ?? '',
+          initialJobType: args['jobType'] as String?,
+          initialRegionId: args['regionId'] as String?,
         );
       },
     ),

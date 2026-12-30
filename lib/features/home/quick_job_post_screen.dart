@@ -12,9 +12,11 @@ import '../../core/app_localizations.dart';
 import '../../core/firebase_service.dart';
 import '../../core/translation_mapper.dart';
 import '../../core/country_phone_codes.dart';
+import '../../core/lao_regions.dart';
 import '../../core/location_service.dart';
 import '../../data/firestore_schema.dart';
 import '../../services/auth_service.dart';
+import '../../shared/widgets/region_picker_sheet.dart';
 import '../universal_wizard/steps/wizard_common.dart';
 import '../../core/theme.dart';
 
@@ -31,6 +33,8 @@ class QuickJobPostScreen extends StatefulWidget {
     this.initialDetail = '',
     this.initialDeadline,
     this.initialContact = '',
+    this.initialJobType,
+    this.initialRegionId,
   });
 
   final String? editDocumentId;
@@ -40,6 +44,8 @@ class QuickJobPostScreen extends StatefulWidget {
   final String initialDetail;
   final DateTime? initialDeadline;
   final String initialContact;
+  final String? initialJobType;
+  final String? initialRegionId;
 
   bool get isEditMode => editDocumentId != null && editDocumentId!.isNotEmpty;
 
@@ -58,6 +64,8 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
   bool _isLoading = false;
   String? _selectedJobType;
   String _selectedCountryCode = '+856';
+  String? _selectedRegionId;
+  bool _regionMissing = false;
 
   @override
   void initState() {
@@ -66,9 +74,46 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
     _locationController = TextEditingController(text: widget.initialLocation);
     _salaryController = TextEditingController(text: widget.initialSalary);
     _descriptionController = TextEditingController(text: widget.initialDetail);
-    _contactController = TextEditingController(text: widget.initialContact);
+    _contactController = TextEditingController(text: _splitInitialContact());
+    if (kQuickJobCatalog.containsKey(widget.initialJobType)) {
+      _selectedJobType = widget.initialJobType;
+    } else if (widget.isEditMode) {
+      // 직종 목록이 생기기 전 공고: 적어 둔 제목을 그대로 살린다.
+      _selectedJobType = 'other';
+    }
+    if (kLaoRegions.containsKey(widget.initialRegionId)) {
+      _selectedRegionId = widget.initialRegionId;
+    }
     _deadline = widget.initialDeadline ?? DateTime.now().add(const Duration(hours: 24));
     WidgetsBinding.instance.addPostFrameCallback((_) => _primeAuthOnEntry());
+  }
+
+  /// 저장된 연락처("+856 2012345678")를 국가번호와 번호로 나눈다. 국가번호는 바로 반영한다.
+  String _splitInitialContact() {
+    final contact = widget.initialContact.trim();
+    for (final item in kCountryPhoneCodes) {
+      final code = item['code']!;
+      if (contact.startsWith('$code ')) {
+        _selectedCountryCode = code;
+        return contact.substring(code.length).trim();
+      }
+    }
+    return contact;
+  }
+
+  String _contactForSave() {
+    final contact = _contactController.text.trim();
+    if (contact.isEmpty || contact.startsWith('+')) return contact;
+    return '$_selectedCountryCode $contact';
+  }
+
+  Future<void> _pickRegion() async {
+    final picked = await showRegionPickerSheet(context, selectedId: _selectedRegionId);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _selectedRegionId = picked;
+      _regionMissing = false;
+    });
   }
 
   Future<void> _primeAuthOnEntry() async {
@@ -116,6 +161,9 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
           'salary': _salaryController.text,
           'detail': _descriptionController.text,
           'deadline': _deadline,
+          'contact': _contactForSave(),
+          'jobType': _selectedJobType,
+          'regionId': _selectedRegionId,
         },
       );
       context.push('/login');
@@ -133,6 +181,13 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
     }
 
     if (_saving) return;
+    if (_selectedRegionId == null) {
+      setState(() => _regionMissing = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n('job_region_required'))),
+      );
+      return;
+    }
     setState(() {
       _saving = true;
       _isLoading = true;
@@ -197,14 +252,13 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
           JobFields.salaryI18n: bundled['salary']!,
           JobFields.descriptionI18n: bundled['detail']!,
           JobFields.jobType: selectedType,
+          JobFields.regionId: _selectedRegionId,
           JobFields.locationGeo: geo,
           JobFields.deadlineAt: Timestamp.fromDate(_deadline),
           JobFields.createdAt: FieldValue.serverTimestamp(),
           JobFields.employerId: employerIdForCurrentSession() ?? '',
           JobFields.status: 'open',
-          'contact': _contactController.text.trim().isEmpty
-              ? ''
-              : '$_selectedCountryCode ${_contactController.text.trim()}',
+          'contact': _contactForSave(),
         };
 
         if (widget.isEditMode && widget.editDocumentId != null) {
@@ -452,7 +506,14 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildSectionLabel(
-                    context.l10n('quick_job_field_location'),
+                    context.l10n('job_filter_region'),
+                    Icons.map_outlined,
+                  ),
+                  const SizedBox(height: 10),
+                  _buildRegionField(lang),
+                  const SizedBox(height: 20),
+                  _buildSectionLabel(
+                    context.l10n('job_place_detail'),
                     Icons.location_on_outlined,
                   ),
                   const SizedBox(height: 10),
@@ -821,6 +882,58 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
             fontSize: 15,
           ),
         ),
+      ],
+    );
+  }
+
+  // ── 지역 고르기 칸 (필수) ──
+  Widget _buildRegionField(String lang) {
+    final id = _selectedRegionId;
+    final Color borderColor = _regionMissing
+        ? AppTheme.danger
+        : (id != null ? AppTheme.primary : Colors.grey.shade300);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: _pickRegion,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: id != null ? AppTheme.primary.withValues(alpha: 0.05) : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: borderColor, width: id != null || _regionMissing ? 2 : 1),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    id == null
+                        ? context.l10n('job_region_select')
+                        : laoRegionFullName(id, lang),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: id != null ? FontWeight.w600 : FontWeight.normal,
+                      color: id != null ? AppTheme.primary : AppTheme.textSecondary,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.keyboard_arrow_down,
+                  color: id != null ? AppTheme.primary : Colors.grey.shade400,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_regionMissing) ...[
+          const SizedBox(height: 6),
+          Text(
+            context.l10n('job_region_required'),
+            style: const TextStyle(fontSize: 12, height: 1.5, color: AppTheme.danger),
+          ),
+        ],
       ],
     );
   }

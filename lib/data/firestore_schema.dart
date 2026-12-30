@@ -84,6 +84,8 @@ abstract class JobFields {
   static const String description = 'description';
   /// 주소 텍스트 / Address string
   static const String location = 'location';
+  /// 일하는 지역 id (lib/core/lao_regions.dart). 예전 공고에는 없다.
+  static const String regionId = 'regionId';
   /// 위치 기반(GeoPoint) 필수. 지도 표시/거리 계산용. / GeoPoint for map & distance
   static const String locationGeo = 'location_geo';
   static const String salary = 'salary';

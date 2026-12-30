@@ -11,6 +11,7 @@ import '../../core/firebase_service.dart';
 import '../../core/theme.dart';
 import '../../data/firestore_schema.dart';
 import '../../services/firebase_service.dart';
+import '../jobs/job_display.dart';
 
 class MyJobApplicantsScreen extends ConsumerWidget {
   const MyJobApplicantsScreen({
@@ -42,16 +43,22 @@ class MyJobApplicantsScreen extends ConsumerWidget {
       );
     }
 
-    final stream = (jobId != null && jobId!.isNotEmpty)
-        ? FirebaseService().watchJobApplicants(jobId!)
-        : FirebaseService().watchMyPostedJobs(currentUser.uid);
+    // 공고 목록 모드
+    if (jobId == null || jobId!.isEmpty) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF8F9FA),
+        appBar: AppBar(title: Text(context.l10n('my_job_posts'))),
+        body: _MyPostsList(key: ValueKey(currentUser.uid), uid: currentUser.uid),
+      );
+    }
+
+    // 지원자 목록 모드
+    final stream = FirebaseService().watchJobApplicants(jobId!);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: Text((jobId != null && jobId!.isNotEmpty)
-            ? (jobTitle ?? context.l10n('my_job_posts'))
-            : context.l10n('my_job_posts')),
+        title: Text(jobTitle ?? context.l10n('my_job_posts')),
         centerTitle: true,
       ),
       body: StreamBuilder<List<Map<String, dynamic>>>(
@@ -85,99 +92,180 @@ class MyJobApplicantsScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             itemCount: applications.length,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (context, index) {
-              final item = applications[index];
-
-              // 지원자 목록 모드
-              if (jobId != null && jobId!.isNotEmpty) {
-                return _ApplicantCard(app: item);
-              }
-
-              // 공고 목록 모드
-              final lang = Localizations.localeOf(context).languageCode;
-              final titleI18n = Map<String, dynamic>.from(
-                  item[JobFields.titleI18n] as Map? ?? {});
-              final jobTitleText = titleI18n[lang]?.toString().isNotEmpty == true
-                  ? titleI18n[lang].toString()
-                  : titleI18n['en']?.toString() ?? '';
-              final deadlineAt = item['deadlineAt'];
-              String deadlineStr = '';
-              if (deadlineAt is Timestamp) {
-                final dt = deadlineAt.toDate();
-                deadlineStr =
-                    '${dt.year}.${dt.month.toString().padLeft(2, '0')}.${dt.day.toString().padLeft(2, '0')}';
-              }
-              return Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: ListTile(
-                  onTap: () {
-                    final docId = item['documentId']?.toString() ?? '';
-                    if (docId.isNotEmpty) {
-                      context.push(
-                        '/my_job_applicants',
-                        extra: {
-                          'jobId': docId,
-                          'jobTitle': jobTitleText,
-                        },
-                      );
-                    }
-                  },
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  leading: CircleAvatar(
-                    backgroundColor:
-                        AppTheme.primary.withValues(alpha: 0.08),
-                    child: const Icon(Icons.work_outline,
-                        color: AppTheme.primary, size: 22),
-                  ),
-                  title: Text(
-                    jobTitleText.isNotEmpty ? jobTitleText : '-',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  subtitle: deadlineStr.isNotEmpty
-                      ? Text(
-                          '${context.l10n('deadline_label')}: $deadlineStr',
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 13,
-                          ),
-                        )
-                      : null,
-                  trailing: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      context.l10n('job_status_open'),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
+            itemBuilder: (context, index) => _ApplicantCard(app: applications[index]),
           );
         },
+      ),
+    );
+  }
+}
+
+/// 내가 올린 공고 목록: 모집중 먼저, 마감은 뒤로.
+class _MyPostsList extends StatefulWidget {
+  const _MyPostsList({super.key, required this.uid});
+
+  final String uid;
+
+  @override
+  State<_MyPostsList> createState() => _MyPostsListState();
+}
+
+class _MyPostsListState extends State<_MyPostsList> {
+  late final Stream<List<Map<String, dynamic>>> _posts =
+      FirebaseService().watchMyPostedJobs(widget.uid);
+  late final Stream<Map<String, int>> _applicantCounts =
+      FirebaseService().watchApplicantCounts(widget.uid);
+
+  static DateTime? _deadlineOf(Map<String, dynamic> job) {
+    final raw = job[JobFields.deadlineAt];
+    return raw is Timestamp ? raw.toDate() : null;
+  }
+
+  Widget _message(String text) => Center(
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16, height: 1.5, color: AppTheme.textSecondary),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: _posts,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return _message(context.l10n('jobs_load_failed'));
+        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        final posts = snapshot.data!;
+        if (posts.isEmpty) return _message(context.l10n('my_posts_empty'));
+        final sorted = [
+          ...posts.where((p) => !isJobExpired(_deadlineOf(p))),
+          ...posts.where((p) => isJobExpired(_deadlineOf(p))),
+        ];
+        return StreamBuilder<Map<String, int>>(
+          stream: _applicantCounts,
+          builder: (context, counts) => ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: sorted.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, index) {
+              final post = sorted[index];
+              return _MyPostCard(
+                post: post,
+                deadline: _deadlineOf(post),
+                // 아직 못 읽었으면 null: 0명이라고 잘못 보여 주지 않는다.
+                applicantCount: counts.hasData ? (counts.data![post['documentId']] ?? 0) : null,
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _MyPostCard extends StatelessWidget {
+  const _MyPostCard({required this.post, required this.deadline, required this.applicantCount});
+
+  final Map<String, dynamic> post;
+  final DateTime? deadline;
+  final int? applicantCount;
+
+  static String _date(DateTime d) =>
+      '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
+
+  static String _dateTime(DateTime d) =>
+      '${_date(d)} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = Localizations.localeOf(context).languageCode;
+    final title = jobText(context, post, 'title');
+    final place = jobPlaceLine(post, jobText(context, post, 'loc'), lang);
+    final postedRaw = post[JobFields.createdAt];
+    final posted = postedRaw is Timestamp ? postedRaw.toDate() : null;
+    final expired = isJobExpired(deadline);
+    final dates = [
+      if (posted != null) '${context.l10n('posted_at')} ${_date(posted)}',
+      if (deadline != null) '${context.l10n('deadline_label')} ${_dateTime(deadline!)}',
+    ].join(' · ');
+    const infoStyle = TextStyle(fontSize: 13, height: 1.5, color: AppTheme.textSecondary);
+
+    return Material(
+      color: AppTheme.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        side: const BorderSide(color: AppTheme.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(
+          '/my_job_applicants',
+          extra: {'jobId': post['documentId'], 'jobTitle': title},
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTheme.space16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title.isEmpty ? '-' : title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              height: 1.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppTheme.space8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: expired ? AppTheme.surfaceSubtle : AppTheme.successBg,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            context.l10n(expired ? 'job_deadline_passed' : 'job_status_open'),
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.5,
+                              fontWeight: FontWeight.w700,
+                              color: expired ? AppTheme.textSecondary : AppTheme.successText,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (place.isNotEmpty) Text(place, style: infoStyle),
+                    if (dates.isNotEmpty) Text(dates, style: infoStyle),
+                    if (applicantCount != null)
+                      Text(
+                        context
+                            .l10n('my_posts_applicants')
+                            .replaceAll('{n}', '$applicantCount'),
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          fontWeight: FontWeight.w700,
+                          color: applicantCount! > 0 ? AppTheme.primary : AppTheme.textSecondary,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -193,6 +281,25 @@ class _ApplicantCard extends StatefulWidget {
 
 class _ApplicantCardState extends State<_ApplicantCard> {
   bool _updating = false;
+  late Future<String?> _applicantName;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadApplicantName();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ApplicantCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 새 지원자가 끼어들어 줄이 밀려도 이름과 지원 내용이 어긋나지 않게 한다.
+    if (oldWidget.app['applicantId'] != widget.app['applicantId']) _loadApplicantName();
+  }
+
+  void _loadApplicantName() {
+    _applicantName =
+        FirebaseService().getUserDisplayName(widget.app['applicantId']?.toString() ?? '');
+  }
 
   Future<void> _updateStatus(String newStatus) async {
     final documentId = widget.app['documentId']?.toString() ?? '';
@@ -245,11 +352,6 @@ class _ApplicantCardState extends State<_ApplicantCard> {
 
   @override
   Widget build(BuildContext context) {
-    final lang = Localizations.localeOf(context).languageCode;
-    final titleI18n = widget.app['jobTitleI18n'] as Map<String, dynamic>? ?? {};
-    final jobTitle = titleI18n[lang]?.toString().isNotEmpty == true
-        ? titleI18n[lang].toString()
-        : titleI18n['en']?.toString() ?? '';
     final status = widget.app['status']?.toString() ?? kAppStatusPending;
     final createdAtRaw = widget.app['createdAt'];
     DateTime? createdAt;
@@ -258,9 +360,7 @@ class _ApplicantCardState extends State<_ApplicantCard> {
     } else if (createdAtRaw is int && createdAtRaw > 0) {
       createdAt = DateTime.fromMillisecondsSinceEpoch(createdAtRaw);
     }
-    final dateStr = createdAt != null
-        ? '${createdAt.year}.${createdAt.month.toString().padLeft(2, '0')}.${createdAt.day.toString().padLeft(2, '0')}'
-        : '';
+    final dateStr = createdAt != null ? _MyPostCard._dateTime(createdAt) : '';
 
     return Container(
       decoration: BoxDecoration(
@@ -294,14 +394,25 @@ class _ApplicantCardState extends State<_ApplicantCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      jobTitle,
-                      style: TextStyle(
-                        fontFamilyFallback: AppTheme.notoSansLaoFallback,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary,
-                      ),
+                    FutureBuilder<String?>(
+                      future: _applicantName,
+                      builder: (context, snapshot) {
+                        final name = snapshot.data?.trim() ?? '';
+                        final loading = snapshot.connectionState != ConnectionState.done;
+                        return Text(
+                          loading
+                              ? ''
+                              : (name.isEmpty ? context.l10n('applicant_name_unset') : name),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamilyFallback: AppTheme.notoSansLaoFallback,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.textPrimary,
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 4),
                     Text(

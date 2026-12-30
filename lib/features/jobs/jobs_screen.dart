@@ -7,15 +7,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_localizations.dart';
+import '../../core/firebase_service.dart';
 import '../../core/lao_regions.dart';
 import '../../core/providers/providers.dart';
-import '../../core/quick_job_triple_map_builder.dart';
 import '../../core/theme.dart';
 import '../../core/translation_mapper.dart';
 import '../../data/firestore_schema.dart';
 import '../../services/firebase_service.dart';
 import '../../shared/widgets/option_picker_sheet.dart';
 import '../../shared/widgets/region_picker_sheet.dart';
+import 'job_detail_dialog.dart';
 import 'job_display.dart';
 
 class JobsScreen extends ConsumerStatefulWidget {
@@ -29,6 +30,7 @@ class JobsScreen extends ConsumerStatefulWidget {
 class _JobsScreenState extends ConsumerState<JobsScreen> {
   final TextEditingController _searchController = TextEditingController();
   late Stream<List<Map<String, dynamic>>> _jobs;
+  final _authChanges = auth.authStateChanges();
   String _query = '';
   String? _regionId;
   String? _jobType;
@@ -66,12 +68,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       ? context.l10n('category_other')
       : (kQuickJobCatalog[type]?[lang] ?? kQuickJobCatalog[type]?['en'] ?? type);
 
-  bool _isExpired(Map<String, dynamic> job) {
-    final deadline = job['deadlineAt'];
-    return deadline is DateTime && deadline.isBefore(DateTime.now());
-  }
-
+  /// 모집중이고 고른 조건에 맞는 공고만. 마감 공고는 홈의 급구 알바에서만 보인다.
   bool _matches(Map<String, dynamic> job) {
+    if (isJobExpired(job['deadlineAt'] as DateTime?)) return false;
     final regionId = job[JobFields.regionId]?.toString() ?? '';
     if (_regionId != null && !laoRegionMatches(regionId, _regionId!)) return false;
     final type = _typeOf(job);
@@ -205,11 +204,11 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                         onAction: _resetFilters,
                       );
                     }
-                    // 모집중 먼저, 마감은 뒤로 (홈과 같은 순서).
-                    return _buildList([
-                      ...found.where((j) => !_isExpired(j)),
-                      ...found.where(_isExpired),
-                    ], lang);
+                    // 로그인이 바뀌면 '내가 올린 공고' 표시도 바로 바뀌게 한다.
+                    return StreamBuilder(
+                      stream: _authChanges,
+                      builder: (context, _) => _buildList(found),
+                    );
                   },
                 ),
               ),
@@ -220,7 +219,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     );
   }
 
-  Widget _buildList(List<Map<String, dynamic>> jobs, String lang) {
+  Widget _buildList(List<Map<String, dynamic>> jobs) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = constraints.maxWidth >= 900 ? 3 : (constraints.maxWidth >= 600 ? 2 : 1);
@@ -249,7 +248,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                       if (c > 0) const SizedBox(width: AppTheme.space12),
                       Expanded(
                         child: start + c < jobs.length
-                            ? _JobCard(job: jobs[start + c], expired: _isExpired(jobs[start + c]))
+                            ? _JobCard(job: jobs[start + c])
                             : const SizedBox.shrink(),
                       ),
                     ],
@@ -334,123 +333,139 @@ class _MessageView extends StatelessWidget {
 }
 
 class _JobCard extends StatelessWidget {
-  const _JobCard({required this.job, required this.expired});
+  const _JobCard({required this.job});
 
   final Map<String, dynamic> job;
-  final bool expired;
 
   @override
   Widget build(BuildContext context) {
     final lang = Localizations.localeOf(context).languageCode;
-    String line(String key) =>
-        pickQuickJobI18nForDisplay(job[key] as Map<String, dynamic>?, lang, context);
-
-    final salary = line('salaryMap');
-    final place = jobPlaceLine(job, line('locMap'), lang);
+    final salary = jobText(context, job, 'salary');
+    final place = jobPlaceLine(job, jobText(context, job, 'loc'), lang);
     final deadline = job['deadlineAt'];
     final hoursLeft =
         deadline is DateTime ? deadline.difference(DateTime.now()).inMinutes / 60.0 : null;
+    final mine = isMyJob(job);
+    void openDetail() => showJobDetailDialog(context, job);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTheme.background,
+    return Material(
+      color: AppTheme.background,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-        border: Border.all(color: AppTheme.line),
+        side: const BorderSide(color: AppTheme.line),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: expired ? AppTheme.surfaceSubtle : AppTheme.successBg,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    expired
-                        ? context.l10n('job_deadline_passed')
-                        : (kQuickJobUiText['recruiting']?[lang] ?? 'Recruiting'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.5,
-                      fontWeight: FontWeight.w700,
-                      color: expired ? AppTheme.textSecondary : AppTheme.successText,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: openDetail,
+        child: Padding(
+          padding: const EdgeInsets.all(AppTheme.space16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppTheme.successBg,
+                      borderRadius: BorderRadius.circular(999),
                     ),
-                  ),
-                ),
-                if (!expired && hoursLeft != null) ...[
-                  const SizedBox(width: AppTheme.space8),
-                  Flexible(
                     child: Text(
-                      context
-                          .l10n('job_deadline_left')
-                          .replaceAll('{h}', hoursLeft.toStringAsFixed(0)),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      kQuickJobUiText['recruiting']?[lang] ?? 'Recruiting',
+                      style: const TextStyle(
                         fontSize: 12,
                         height: 1.5,
-                        color: hoursLeft < 3 ? AppTheme.danger : AppTheme.textSecondary,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.successText,
                       ),
                     ),
                   ),
+                  if (hoursLeft != null) ...[
+                    const SizedBox(width: AppTheme.space8),
+                    Flexible(
+                      child: Text(
+                        context
+                            .l10n('job_deadline_left')
+                            .replaceAll('{h}', hoursLeft.toStringAsFixed(0)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.5,
+                          color: hoursLeft < 3 ? AppTheme.danger : AppTheme.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              line('titleMap'),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 16,
-                height: 1.5,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
               ),
-            ),
-            if (salary.isNotEmpty)
+              const SizedBox(height: 10),
               Text(
-                salary,
-                maxLines: 1,
+                jobText(context, job, 'title'),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 17,
+                  fontSize: 16,
                   height: 1.5,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.primary,
+                  color: AppTheme.textPrimary,
                 ),
               ),
-            if (place.isNotEmpty) ...[
-              const SizedBox(height: AppTheme.space4),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 3),
-                    child: Icon(Icons.location_on_outlined, size: 14, color: AppTheme.textSecondary),
+              if (salary.isNotEmpty)
+                Text(
+                  salary,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    height: 1.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.primary,
                   ),
-                  const SizedBox(width: AppTheme.space4),
-                  Expanded(
-                    child: Text(
-                      place,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.5,
-                        color: AppTheme.textSecondary,
+                ),
+              if (place.isNotEmpty) ...[
+                const SizedBox(height: AppTheme.space4),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 3),
+                      child: Icon(Icons.location_on_outlined, size: 14, color: AppTheme.textSecondary),
+                    ),
+                    const SizedBox(width: AppTheme.space4),
+                    Expanded(
+                      child: Text(
+                        place,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          color: AppTheme.textSecondary,
+                        ),
                       ),
                     ),
+                  ],
+                ),
+              ],
+              const Spacer(),
+              const SizedBox(height: AppTheme.space12),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: mine ? null : openDetail,
+                  child: Text(
+                    mine
+                        ? context.l10n('job_own_post')
+                        : (kQuickJobUiText['apply_now']?[lang] ?? 'Apply now'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontFamilyFallback: AppTheme.notoSansLaoFallback),
                   ),
-                ],
+                ),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );

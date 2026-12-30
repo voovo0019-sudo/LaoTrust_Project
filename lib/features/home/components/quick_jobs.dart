@@ -10,6 +10,7 @@ import '../../../core/translation_mapper.dart';
 import '../../../data/firestore_schema.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/firebase_service.dart';
+import '../../jobs/job_detail_dialog.dart';
 import '../../jobs/job_display.dart';
 import 'section_title_style.dart';
 
@@ -251,16 +252,6 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
     );
   }
 
-  Widget _dialogBody({required double padding, required Widget child}) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(padding),
-        child: child,
-      ),
-    );
-  }
-
   int _createdAtMillis(dynamic v) {
     if (v is Timestamp) return v.millisecondsSinceEpoch;
     if (v is DateTime) return v.millisecondsSinceEpoch;
@@ -370,332 +361,6 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
   void dispose() {
     _jobsScrollController.dispose();
     super.dispose();
-  }
-
-  /// 상세 모달: Pending 문구 대신 ko·en 등 안전한 표시값.
-  String _safeDisplay(dynamic fieldValue, String currentLang) {
-    if (fieldValue == null) return '';
-
-    if (fieldValue is Map) {
-      final localized = fieldValue[currentLang]?.toString().trim() ?? '';
-      if (localized.isNotEmpty) return localized;
-      final ko = fieldValue['ko']?.toString().trim() ?? '';
-      if (ko.isNotEmpty) return ko;
-      final en = fieldValue['en']?.toString().trim() ?? '';
-      return en;
-    }
-
-    final s = fieldValue.toString().trim();
-    if (s.isEmpty) return '';
-    if (s.toLowerCase().contains('pending')) return '';
-    return s;
-  }
-
-  void _showQuickJobDetailsDialog({
-    required BuildContext context,
-    required Map<String, dynamic> job,
-  }) {
-    showDialog(
-      context: context,
-      builder: (ctx) {
-        final lang = Localizations.localeOf(ctx).languageCode;
-        final titleLine = job['titleKey'] != null
-            ? ctx.l10n(job['titleKey']!.toString().trim())
-            : _safeDisplay(job['titleMap'] ?? job[JobFields.titleI18n] ?? job['title'], lang);
-        final locationLine = job['locKey'] != null
-            ? ctx.l10n(job['locKey']!.toString())
-            : _safeDisplay(job['locMap'] ?? job[JobFields.locationI18n] ?? job['loc'], lang);
-        final salaryLine = job['salaryKey'] != null
-            ? ctx.l10n(job['salaryKey']!.toString())
-            : _safeDisplay(job['salaryMap'] ?? job[JobFields.salaryI18n] ?? job['salary'], lang);
-        final detailLine = job['detailKey'] != null
-            ? ctx.l10n(job['detailKey']!.toString().trim())
-            : _safeDisplay(job['detailMap'] ?? job[JobFields.descriptionI18n] ?? job['detail'], lang);
-        DateTime? dl;
-        final tRaw = job['deadlineAt'];
-        if (tRaw is DateTime) {
-          dl = tRaw;
-        } else if (tRaw is Timestamp) {
-          dl = tRaw.toDate();
-        } else if (tRaw is int) {
-          dl = DateTime.fromMillisecondsSinceEpoch(tRaw);
-        }
-        final remaining = dl?.difference(DateTime.now());
-        final remH = remaining != null ? remaining.inMinutes / 60.0 : null;
-        final urgent = remH != null && remH < 3;
-        final deadlineText = remaining == null
-            ? ''
-            : (remaining.isNegative
-                ? ctx.l10n('job_deadline_passed')
-                : ctx.l10n('job_deadline_left').replaceAll('{h}', remH!.toStringAsFixed(0)));
-        return Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
-          child: _dialogBody(
-            padding: 20,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(titleLine, style: const TextStyle(fontSize: 18, height: 1.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-                if (deadlineText.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppTheme.surfaceSubtle,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.access_time, size: 13, color: urgent ? AppTheme.danger : AppTheme.textSecondary),
-                        const SizedBox(width: 4),
-                        Text(deadlineText, style: TextStyle(fontSize: 12, color: urgent ? AppTheme.danger : AppTheme.textSecondary)),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 14),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: AppTheme.primarySoft, borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
-                  child: Column(
-                    children: [
-                      Text(kQuickJobUiText['wage_label']?[lang] ?? 'Pay', style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                      const SizedBox(height: 2),
-                      Text(salaryLine, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, height: 1.5, fontWeight: FontWeight.w700, color: AppTheme.primary)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                // 마감일시 표시 (dl이 있을 때만)
-                if (dl != null) ...[
-                  Row(
-                    children: [
-                      const Icon(Icons.calendar_today_outlined, size: 16, color: AppTheme.textSecondary),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${dl.year}-${dl.month.toString().padLeft(2, '0')}-${dl.day.toString().padLeft(2, '0')} ${dl.hour.toString().padLeft(2, '0')}:${dl.minute.toString().padLeft(2, '0')}',
-                        style: _qjTextStyle(fontSize: 14, color: AppTheme.textSecondary),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                Row(
-                  children: [
-                    const Icon(Icons.location_on_outlined, size: 16, color: AppTheme.textSecondary),
-                    const SizedBox(width: 6),
-                    Expanded(child: Text('${ctx.l10n('location')}: ${jobPlaceLine(job, locationLine, lang)}', style: _qjTextStyle(fontSize: 14))),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.assignment_outlined, size: 16, color: AppTheme.textSecondary),
-                    const SizedBox(width: 6),
-                    Expanded(child: Text('${ctx.l10n('detail')}: $detailLine', style: _qjTextStyle(fontSize: 14))),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: Text(ctx.l10n('quick_job_dialog_cancel')),
-                    ),
-                    const Spacer(),
-                    ElevatedButton(
-                      onPressed: () async {
-                        final lang = Localizations.localeOf(ctx).languageCode;
-
-                        // 샘플 공고 차단
-                        if (job['isSample'] == true) {
-                          Navigator.of(ctx).pop();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(kQuickJobUiText['apply_sample_job']?[lang] ?? 'This is a sample listing.'),
-                              duration: const Duration(seconds: 3),
-                            ),
-                          );
-                          return;
-                        }
-
-                        // ① 로그인 확인
-                        final currentUser = auth.currentUser;
-                        if (currentUser == null) {
-                          Navigator.of(ctx).pop();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(kQuickJobUiText['apply_login_required']?[lang] ?? 'Please login')),
-                          );
-                          return;
-                        }
-
-                        // ② 본인 공고 확인
-                        final employerId = job[JobFields.employerId]?.toString() ?? '';
-                        if (employerId == currentUser.uid) {
-                          Navigator.of(ctx).pop();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(kQuickJobUiText['apply_own_job']?[lang] ?? 'Cannot apply to your own job')),
-                          );
-                          return;
-                        }
-
-                        // ③ 중복 지원 확인
-                        final jobId = job['documentId']?.toString() ?? '';
-                        if (jobId.isNotEmpty) {
-                          final existing = await FirebaseFirestore.instance
-                              .collection(kColApplications)
-                              .where(ApplicationFields.jobId, isEqualTo: jobId)
-                              .where(ApplicationFields.applicantId, isEqualTo: currentUser.uid)
-                              .limit(1)
-                              .get();
-                          if (existing.docs.isNotEmpty) {
-                            if (ctx.mounted) {
-                              Navigator.of(ctx).pop();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(kQuickJobUiText['apply_already']?[lang] ?? 'Already applied')),
-                              );
-                            }
-                            return;
-                          }
-                        }
-
-                        // ④ Firestore applications 저장
-                        try {
-                          await FirebaseFirestore.instance
-                              .collection(kColApplications)
-                              .add({
-                            ApplicationFields.jobId: jobId,
-                            ApplicationFields.applicantId: currentUser.uid,
-                            ApplicationFields.employerId: employerId,
-                            ApplicationFields.jobTitleI18n: Map<String, dynamic>.from(
-                                job['titleMap'] as Map? ?? {'ko': '', 'en': '', 'lo': ''}),
-                            ApplicationFields.status: kAppStatusPending,
-                            ApplicationFields.createdAt: FieldValue.serverTimestamp(),
-                          });
-                        } catch (e) {
-                          if (ctx.mounted) {
-                            Navigator.of(ctx).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Error: $e')),
-                            );
-                          }
-                          return;
-                        }
-
-                        // ⑤ 구인자 연락처 가져오기
-                        final contact = job['contact']?.toString() ?? '';
-
-                        // ⑥ 완료 다이얼로그
-                        if (ctx.mounted) {
-                          Navigator.of(ctx).pop();
-                          await showDialog<void>(
-                            context: context,
-                            builder: (dCtx) {
-                              final dLang = Localizations.localeOf(dCtx).languageCode;
-                              return Dialog(
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
-                                child: _dialogBody(
-                                  padding: 24,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        width: 64,
-                                        height: 64,
-                                        decoration: const BoxDecoration(
-                                          color: AppTheme.primarySoft,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(Icons.check_circle_outline, color: AppTheme.primary, size: 36),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Text(
-                                        kQuickJobUiText['apply_success_title']?[dLang] ?? 'Applied! 🎉',
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(fontSize: 22, height: 1.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        kQuickJobUiText['apply_success_body']?[dLang] ?? 'The employer will contact you soon 😊',
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
-                                      ),
-                                      if (contact.isNotEmpty) ...[
-                                        const SizedBox(height: 16),
-                                        Container(
-                                          width: double.infinity,
-                                          padding: const EdgeInsets.all(14),
-                                          decoration: BoxDecoration(
-                                            color: AppTheme.primarySoft,
-                                            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                                          ),
-                                          child: Column(
-                                            children: [
-                                              Text(
-                                                kQuickJobUiText['apply_contact_label']?[dLang] ?? 'Employer Contact',
-                                                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                                              ),
-                                              const SizedBox(height: 4),
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  const Icon(Icons.phone_outlined, size: 16, color: AppTheme.primary),
-                                                  const SizedBox(width: 6),
-                                                  Flexible(
-                                                    child: Text(
-                                                      contact,
-                                                      style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w700, color: AppTheme.primary),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ] else ...[
-                                        const SizedBox(height: 16),
-                                        Text(
-                                          kQuickJobUiText['apply_no_contact']?[dLang] ?? 'No contact info',
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
-                                        ),
-                                      ],
-                                      const SizedBox(height: 20),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: ElevatedButton(
-                                          onPressed: () => Navigator.of(dCtx).pop(),
-                                          child: Text(
-                                            dCtx.l10n('confirm'),
-                                            style: _qjTextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-                        }
-                      },
-                      child: Text(
-                        kQuickJobUiText['apply_now']?[lang] ?? 'Apply now',
-                        style: _qjTextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
   }
 
   @override
@@ -833,7 +498,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: InkWell(
-                            onTap: () => _showQuickJobDetailsDialog(context: context, job: job),
+                            onTap: () => showJobDetailDialog(context, job),
                             child: Padding(
                               padding: const EdgeInsets.all(AppTheme.space16),
                               child: Column(
@@ -927,7 +592,7 @@ class _QuickJobsSectionState extends State<QuickJobsSection> {
                                     SizedBox(
                                       width: double.infinity,
                                       child: ElevatedButton(
-                                        onPressed: expired ? null : () => _showQuickJobDetailsDialog(context: context, job: job),
+                                        onPressed: expired ? null : () => showJobDetailDialog(context, job),
                                         child: Text(
                                           expired
                                               ? context.l10n('job_deadline_passed')

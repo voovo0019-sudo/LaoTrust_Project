@@ -449,6 +449,23 @@ class FirebaseService {
             }).toList());
   }
 
+  /// 내 공고별 지원자 수. 결과: 공고 문서 id → 지원 건수.
+  Stream<Map<String, int>> watchApplicantCounts(String employerId) {
+    if (!isFirebaseEnabled || employerId.isEmpty) return Stream.value({});
+    return FirebaseFirestore.instance
+        .collection(kColApplications)
+        .where(ApplicationFields.employerId, isEqualTo: employerId)
+        .snapshots()
+        .map((snap) {
+      final counts = <String, int>{};
+      for (final doc in snap.docs) {
+        final jobId = doc.data()[ApplicationFields.jobId]?.toString() ?? '';
+        counts[jobId] = (counts[jobId] ?? 0) + 1;
+      }
+      return counts;
+    });
+  }
+
   /// 특정 공고의 지원자 목록 (구인자용)
   Stream<List<Map<String, dynamic>>> watchJobApplicants(String jobId) {
     if (!isFirebaseEnabled || jobId.isEmpty) return Stream.value([]);

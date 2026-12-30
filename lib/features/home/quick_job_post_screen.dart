@@ -265,7 +265,8 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
           FirebaseFirestore.instance
               .collection(kColJobs)
               .doc(widget.editDocumentId!)
-              .update(payload)
+              // 수정해도 처음 등록한 날짜는 그대로 둔다.
+              .update({...payload}..remove(JobFields.createdAt))
               .catchError((e) {
             if (kDebugMode) debugPrint('Firestore 수정 백그라운드 에러: $e');
           });

@@ -16,6 +16,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../core/firebase_service.dart';
 import '../core/push_notification_service.dart' show saveFcmTokenAfterLogin;
+import 'public_name_service.dart';
 
 // ---------------------------------------------------------------------------
 // 로그인 함수
@@ -55,6 +56,11 @@ Future<UserCredential?> signInWithGoogle() async {
       await saveFcmTokenAfterLogin();
     } catch (_) {
       // 알림 토큰 저장에 실패해도 로그인은 성공으로 처리한다.
+    }
+    try {
+      await rememberGoogleGivenName(credential);
+    } catch (_) {
+      // 이름 미리 채우기용 메모일 뿐이라, 실패해도 로그인은 성공으로 처리한다.
     }
     return credential;
   } on FirebaseAuthException catch (e) {

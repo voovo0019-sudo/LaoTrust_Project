@@ -7,6 +7,7 @@ import '../../core/firebase_service.dart';
 import '../../core/theme.dart';
 import '../../core/translation_mapper.dart';
 import '../../data/firestore_schema.dart';
+import '../../services/public_name_service.dart';
 import 'job_display.dart';
 
 /// 공고 상세 + 지원하기. 홈의 급구 알바와 일자리 탭이 함께 쓴다.
@@ -78,6 +79,13 @@ class _JobDetailDialogState extends State<_JobDetailDialog> {
           .timeout(const Duration(seconds: 10));
       if (!mounted) return;
       if (existing.docs.isNotEmpty) return closeWith(_uiText('apply_already', lang));
+
+      final named = await ensurePublicName(context);
+      if (!mounted) return;
+      if (!named) {
+        setState(() => _applying = false);
+        return;
+      }
 
       await applications.add({
         ApplicationFields.jobId: jobId,

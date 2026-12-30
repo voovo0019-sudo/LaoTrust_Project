@@ -16,6 +16,7 @@ import '../../core/lao_regions.dart';
 import '../../core/location_service.dart';
 import '../../data/firestore_schema.dart';
 import '../../services/auth_service.dart';
+import '../../services/public_name_service.dart';
 import '../../shared/widgets/region_picker_sheet.dart';
 import '../universal_wizard/steps/wizard_common.dart';
 import '../../core/theme.dart';
@@ -194,6 +195,10 @@ class _QuickJobPostScreenState extends State<QuickJobPostScreen> {
     });
 
     try {
+      if (!widget.isEditMode) {
+        final named = await ensurePublicName(context);
+        if (!named || !mounted) return;
+      }
       final selectedType = _selectedJobType ?? 'other';
       final isOtherJob = selectedType == 'other';
       final title = isOtherJob ? _titleController.text.trim() : '';

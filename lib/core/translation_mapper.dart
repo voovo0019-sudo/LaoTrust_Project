@@ -604,7 +604,7 @@ const Map<String, Map<String, String>> kStaticUiTripleByMessageKey = {
     'lo': 'ເຂົ້າສູ່ລະບົບ',
   },
   'expert_verified_badge': {
-    'ko': '인증 전문가',
+    'ko': '인증된 전문가',
     'en': 'Verified Expert',
     'lo': 'ຜູ້ຊ່ຽວຊານຢັ້ງຢືນ',
   },

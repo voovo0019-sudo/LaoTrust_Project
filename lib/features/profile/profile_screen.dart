@@ -175,14 +175,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final uid = auth.currentUser?.uid;
     if (uid == null) return;
     setState(() => _savingProfile = true);
+    final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
+    final code = _selectedCountryCode;
     try {
       await FirebaseService().updateUserProfile(
         uid: uid,
-        displayName: _nameController.text,
-        phone: '$_selectedCountryCode ${_phoneController.text.trim()}',
+        displayName: name,
+        phone: '$code $phone',
       );
-      if (mounted) {
-        setState(() => _profileSaved = true);
+      if (mounted && uid == auth.currentUser?.uid) {
+        setState(() {
+          _profileSaved = true;
+          // 저장한 값을 기준값으로 삼아야 맨 위 이름이 바로 바뀌고, 이후 변경도 계속 받아진다.
+          _filledName = name;
+          _filledPhone = phone;
+          _filledCode = code;
+          _nameController.text = name;
+          _phoneController.text = phone;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(context.l10n('profile_save_success'))),
         );
@@ -699,8 +710,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       builder: (context, snapshot) {
         final user = snapshot.data ?? auth.currentUser;
         final isGoogle = isGoogleSignedIn;
+        // 상대방에게 보이는 앱 닉네임을 먼저 쓰고, 아직 없으면 구글 이름을 쓴다.
         final displayName = isGoogle
-            ? (user?.displayName ?? user?.email ?? context.l10n('profile_user_name'))
+            ? (_filledName.isNotEmpty
+                ? _filledName
+                : (user?.displayName ?? user?.email ?? context.l10n('profile_user_name')))
             : () {
                 final phone = user?.phoneNumber ?? '';
                 final digits = _digitsOnly(phone);
@@ -731,10 +745,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 CircleAvatar(
                   radius: 32,
                   backgroundColor: colorScheme.primaryContainer,
-                  backgroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
-                  child: photoUrl == null
-                      ? Icon(Icons.person, size: 36, color: colorScheme.onPrimaryContainer)
-                      : null,
+                  // 사진을 불러오기 전이나 실패했을 때는 아래 사람 아이콘이 보인다.
+                  foregroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
+                  onForegroundImageError: photoUrl != null ? (_, __) {} : null,
+                  child: Icon(Icons.person, size: 36, color: colorScheme.onPrimaryContainer),
                 ),
                 const SizedBox(width: 16),
                 Expanded(

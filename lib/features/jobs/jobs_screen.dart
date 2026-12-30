@@ -240,20 +240,19 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             final start = (index - 1) * columns;
             return Padding(
               padding: const EdgeInsets.only(bottom: AppTheme.space12),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var c = 0; c < columns; c++) ...[
-                      if (c > 0) const SizedBox(width: AppTheme.space12),
-                      Expanded(
-                        child: start + c < jobs.length
-                            ? _JobCard(job: jobs[start + c])
-                            : const SizedBox.shrink(),
-                      ),
-                    ],
+              // 카드 높이를 미리 재서 맞추지 않는다. 글꼴이 늦게 도착하면 잰 높이와 달라져 넘친다.
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var c = 0; c < columns; c++) ...[
+                    if (c > 0) const SizedBox(width: AppTheme.space12),
+                    Expanded(
+                      child: start + c < jobs.length
+                          ? _JobCard(job: jobs[start + c])
+                          : const SizedBox.shrink(),
+                    ),
                   ],
-                ),
+                ],
               ),
             );
           },
@@ -448,7 +447,6 @@ class _JobCard extends StatelessWidget {
                   ],
                 ),
               ],
-              const Spacer(),
               const SizedBox(height: AppTheme.space12),
               SizedBox(
                 width: double.infinity,

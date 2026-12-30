@@ -235,7 +235,7 @@
   "job_detail_logistics": "창고/물류 보조 작업",
   "job_detail_promotion": "판촉·홍보 알바",
 
-  "verified_payment_title": "Verified Badge 인증 결제",
+  "verified_payment_title": "인증 배지 결제",
   "verified_benefits": "인증의 혜택: 상단 노출, 신뢰 배지 등",
   "verified_qr_placeholder": "QR (시뮬레이션)",
   "verified_bcel_scan_hint": "BCEL OnePay 앱으로 QR 스캔 후 결제",
@@ -244,7 +244,7 @@
   "bcel_onepay_title": "BCEL OnePay",
 
   "expert_dashboard_title": "전문가 대시보드",
-  "expert_dashboard_verified_label": "Verified 전문가",
+  "expert_dashboard_verified_label": "인증된 전문가",
   "expert_dashboard_apply_label": "인증 신청하기",
   "expert_dashboard_badge_hint": "파란 배지가 프로필에 표시됩니다.",
   "expert_dashboard_badge_todo": "4.5 USD 결제 후 배지를 받을 수 있습니다.",
@@ -265,7 +265,7 @@
   "job_type_delivery": "배달",
 
   "profile_user_name": "사용자",
-  "profile_status_verified": "Verified 전문가",
+  "profile_status_verified": "인증됨",
   "profile_status_unverified": "인증 전",
   "profile_menu_payment_sub": "포인트 충전 및 결제 수단 등록",
   "profile_menu_my_requests_sub": "신청한 서비스 진행 현황",
@@ -976,6 +976,10 @@
   "no_applicants": "아직 지원자가 없습니다",
   "applied_at": "지원일",
   "applicant_name_unset": "이름 미등록 지원자",
+  "public_name_title": "상대방에게 보일 이름",
+  "public_name_help": "별명도 괜찮습니다. 프로필에서 언제든 바꿀 수 있습니다.",
+  "public_name_continue": "이 이름으로 계속",
+  "public_name_required": "이름을 적어 주세요",
   "applicant_status_pending": "검토 중",
   "applicant_status_accepted": "수락됨",
   "applicant_status_rejected": "거절됨",
